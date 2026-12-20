@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1018">
+<title>TaeFlix</title>
+<style>
+  :root{
+    /* Midnight Teal (default) - themes override these at runtime */
+    --bg:#0a1018; --bg-rgb:10,16,24; --app-bg:#0a1018; --panel:#111a25; --panel2:#18232f; --line:#223040;
+    --text:#e6f1f3; --text2:#c3d4d8; --muted:#7f97a0; --accent:#14b8a6; --accent2:#2dd4bf; --on-accent:#04201c;
+    --chip:rgba(255,255,255,.07); --ok:#3ecf8e; --warn:#f5b85b; --bad:#f2647a;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif; --r:12px; --poster-r:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--app-bg);background-attachment:fixed;color:var(--text);font:15px/1.45 var(--font)}
+  a{color:var(--accent2)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  .app{display:flex;min-height:100vh}
+  nav{-webkit-app-region:drag;width:76px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px;position:sticky;top:0;height:100vh}
+  nav .logo{font-weight:800;font-size:20px;color:var(--accent2);margin:18px 0 14px}
+  nav button{-webkit-app-region:no-drag;width:60px;border:0;background:none;border-radius:12px;padding:10px 0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  nav button svg{width:22px;height:22px}
+  nav button.active,nav button:hover{background:var(--panel2);color:var(--text)}
+  main{flex:1;min-width:0;padding:22px 28px 60px}
+  .top{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+  .top input{flex:1;max-width:560px}
+  h1{font-size:26px;margin:0 0 16px}
+  h2{font-size:18px;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+  h2 small{color:var(--muted);font-weight:400;font-size:13px}
+  .row{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+  .row::-webkit-scrollbar{height:8px}.row::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+  .card{flex:0 0 150px;width:150px;cursor:pointer;scroll-snap-align:start}
+  .grid .card{width:auto}
+  .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+  .poster img.ld{opacity:1}
+  .row,.grid,.streams{content-visibility:auto;contain-intrinsic-size:auto 260px}
+  .poster{aspect-ratio:2/3;border-radius:var(--poster-r);background:var(--panel2) center/cover no-repeat;border:2px solid transparent;transition:transform .15s,border-color .15s;position:relative;overflow:hidden}
+  .card:hover .poster{transform:translateY(-3px);border-color:var(--accent)}
+  .poster .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;color:var(--muted);font-size:13px}
+  .poster .prog{position:absolute;left:0;bottom:0;height:4px;background:var(--accent)}
+  .card .t{margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .s{font-size:12px;color:var(--muted)}
+  .btn{border:0;border-radius:calc(var(--r) - 2px);padding:10px 16px;background:var(--accent);color:var(--on-accent);font-weight:600}
+  .btn:hover{background:var(--accent2)}
+  .btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--accent)}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  .btn.danger{background:#3a1f2a;color:var(--bad)}
+  .muted{color:var(--muted)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 2px);padding:18px}
+  .hero{position:relative;border-radius:18px;overflow:hidden;margin:-6px 0 20px;min-height:340px;background:var(--panel) center/cover no-repeat}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--bg-rgb),.97) 0%,rgba(var(--bg-rgb),.85) 45%,rgba(var(--bg-rgb),.3) 100%)}
+  .hero .in{position:relative;z-index:1;display:flex;gap:24px;padding:28px}
+  .hero .in .poster{width:190px;flex:0 0 190px}
+  .hero h1{font-size:32px;margin:0 0 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px}
+  .desc{max-width:720px;color:var(--text2)}
+  .cols{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:20px}
+  @media (max-width:900px){.cols{grid-template-columns:1fr}.hero .in{flex-direction:column}}
+  .eps{max-height:560px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .ep{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .ep:hover{background:var(--panel2)}.ep.sel{border-color:var(--accent);background:var(--panel2)}
+  .ep.spoil img{filter:blur(10px) brightness(.7)}
+  .ep img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--panel2)}
+  .ep .n{font-size:12px;color:var(--muted)}
+  .streams{display:flex;flex-direction:column;gap:8px}
+  .stream{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);cursor:pointer}
+  .stream:hover{border-color:var(--accent)}
+  .stream .src{flex:0 0 120px;font-weight:700;font-size:13px;white-space:pre-line;color:var(--accent2)}
+  .stream .info{flex:1;white-space:pre-line;font-size:13px;color:var(--text2);word-break:break-word}
+  .stream.dis{opacity:.5;cursor:not-allowed}
+  .qsel{padding:6px 10px;font-size:13px;border-radius:999px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tabs button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .addon{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;background:var(--panel2);margin-bottom:8px}
+  .addon img{width:42px;height:42px;border-radius:10px;object-fit:cover;background:var(--panel)}
+  .addon .nm{font-weight:600}.addon .ds{font-size:12px;color:var(--muted)}
+  .formrow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .formrow input{flex:1;min-width:240px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  /* player */
+  .player{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;color:#fff;--chip:rgba(255,255,255,.12);--panel2:#1c1c22;--line:#33333d;--text:#fff;--muted:#aaa}
+  .player .btn.ghost{color:#fff}
+  .player video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+  .player.idle{cursor:none}
+  .player .ptop,.player .pbottom{position:absolute;left:0;right:0;z-index:2;transition:opacity .3s}
+  .player.idle .ptop,.player.idle .pbottom{opacity:0;pointer-events:none}
+  .player .ptop{top:0;display:flex;gap:8px;align-items:center;padding:14px 16px 40px;background:linear-gradient(rgba(0,0,0,.75),transparent);-webkit-app-region:drag}
+  .player .ptop > *{-webkit-app-region:no-drag}
+  .player .ptop .ttl{flex:1;min-width:120px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-app-region:drag}
+  .player .pbottom{bottom:0;padding:40px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+  .pseekrow{display:flex;align-items:center;gap:12px}
+  .ptime{font-variant-numeric:tabular-nums;font-size:13px;color:#ddd;min-width:52px;text-align:center}
+  .pseek,.pvol{-webkit-appearance:none;appearance:none;height:5px;border-radius:5px;background:rgba(255,255,255,.25);padding:0;border:0;cursor:pointer}
+  .pseek{flex:1}.pvol{width:90px}
+  .pseek::-webkit-slider-thumb,.pvol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.15)}
+  .pseek:hover{height:7px}
+  .pctl{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .pbtn{width:42px;height:42px;border:0;background:none;color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:9px}
+  .pbtn:hover{background:rgba(255,255,255,.12)}
+  .pbtn svg{width:100%;height:100%}
+  .psel{background:rgba(255,255,255,.1);border:0;padding:6px 10px;font-size:13px;max-width:240px}
+  .ploading{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+  .psubs{position:absolute;left:5%;right:5%;bottom:9%;z-index:1;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;transition:bottom .3s}
+  .player:not(.idle) .psubs{bottom:130px}
+  .psubs span{background:rgba(0,0,0,.62);color:#fff;padding:2px 10px;border-radius:6px;line-height:1.3;text-shadow:0 1px 3px #000;font-weight:500}
+  .pmenu{position:absolute;right:18px;bottom:72px;width:240px;max-height:60vh;overflow:auto;background:rgba(20,18,30,.96);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:6px;backdrop-filter:blur(10px)}
+  .pmh{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#999;padding:8px 10px 4px}
+  .pmi{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;font-size:14px}
+  .pmi:hover{background:rgba(255,255,255,.08)} .pmi.on{background:var(--accent);color:var(--on-accent)}
+  .psubs[data-color=yellow] span{color:#ffe14d} .psubs[data-color=cyan] span{color:#7df9ff}
+  .psubs[data-bg=outline] span{background:none;text-shadow:0 0 3px #000,0 0 3px #000,1px 1px 2px #000,-1px -1px 2px #000}
+  .psubs[data-bg=none] span{background:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .pskip{position:absolute;right:28px;bottom:120px;z-index:4;background:rgba(255,255,255,.92);color:#000;border-radius:10px;padding:10px 18px;font-weight:700}
+  .pnext{position:absolute;right:28px;bottom:120px;z-index:4;display:flex;gap:12px;align-items:center;background:rgba(18,18,24,.94);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;max-width:440px}
+  .pnext img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+  .spin.big{width:44px;height:44px;border-width:3px}
+  .player .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#0b0a10;flex-wrap:wrap}
+  .player .bar .ttl{flex:1;min-width:200px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player .err{z-index:3;position:absolute;top:80px;left:50%;transform:translateX(-50%);max-width:560px;background:rgba(30,20,40,.95);border:1px solid var(--line);padding:16px 18px;border-radius:12px;font-size:14px}
+  .steps li{margin-bottom:8px}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;font-size:13px}
+  .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .feat{position:relative;border-radius:calc(var(--r) + 8px);overflow:hidden;min-height:400px;margin:0 0 18px;background:var(--panel) center/cover no-repeat;transition:background-image .6s}
+  .feat::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--bg-rgb),.96) 0%,rgba(var(--bg-rgb),.7) 40%,rgba(var(--bg-rgb),0) 75%),linear-gradient(0deg,rgba(var(--bg-rgb),.9),transparent 40%)}
+  .feat-in{position:relative;z-index:1;padding:46px 40px;max-width:640px}
+  .feat-in h1{font-size:42px;margin:6px 0 8px;line-height:1.08}
+  .dots{display:flex;gap:6px;margin-top:22px}.dots button{width:22px;height:4px;border-radius:4px;border:0;background:var(--line);padding:0}.dots button.on{background:var(--accent);width:36px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .stat .big{font-size:44px;font-weight:800;color:var(--accent2);line-height:1.1}
+  .bars{display:flex;gap:6px;align-items:flex-end;height:170px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end}
+  .bar i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--accent2),var(--accent))}
+  .bar span{font-size:11px;color:var(--muted)}
+  .rank{font-size:26px;font-weight:800;color:var(--accent2);width:30px;text-align:center}
+  .anime-hero{padding:22px 26px;border-radius:calc(var(--r) + 6px);margin-bottom:10px;background:radial-gradient(600px 200px at 0% 0%,color-mix(in srgb,var(--accent) 30%,transparent),transparent),var(--panel);border:1px solid var(--line)}
+  .anime-hero h1{margin:0 0 6px}.anime-hero p{margin:0;max-width:760px}
+  .chip.rating{background:color-mix(in srgb,var(--accent) 22%,transparent);font-weight:600}
+  .dlbar{height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}.dlbar i{display:block;height:100%;background:var(--accent)}
+  .dlbtn{align-self:center;flex:0 0 auto}
+  .updbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;gap:10px;align-items:center;max-width:min(760px,92vw);width:max-content;background:var(--panel2);border:1px solid var(--accent);border-radius:14px;padding:10px 14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .ccgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .ccf{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+  .ccf input[type=color]{width:42px;height:32px;padding:0;border:0;background:none;cursor:pointer}
+  .avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:28%;color:#fff;font-weight:800;flex:0 0 auto;box-shadow:inset 0 -6px 14px rgba(0,0,0,.18)}
+  #profChip{gap:4px;padding:8px 0 4px}
+  #profChip span:last-child{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-theme=podmac] #profChip{flex-direction:row;position:absolute;right:20px;padding:4px 12px 4px 4px}
+  [data-theme=podmac] nav > div[style]{display:none}
+  .whos{display:flex;flex-direction:column;align-items:center;padding-top:8vh;text-align:center}
+  .whos h1{font-size:40px;margin-bottom:34px}
+  .pgrid{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+  .pcard{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted)}
+  .adminrow{display:grid;grid-template-columns:minmax(200px,1.2fr) minmax(180px,1fr) minmax(240px,1.4fr);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .adminrow:last-child{border-bottom:0}
+  .adminwho{display:flex;gap:12px;align-items:center}
+  .adminnums{display:flex;flex-direction:column;gap:2px;font-size:13px}
+  .adminlim{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  @media (max-width:900px){.adminrow{grid-template-columns:1fr}}
+  .partybtn{white-space:nowrap}
+  #partyPill{position:fixed;left:96px;bottom:18px;z-index:120;display:flex;align-items:center;gap:8px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 12px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  body:has(.player) #partyPill{left:auto;right:18px;bottom:auto;top:64px}
+  body:has(.player) #partyPanel{left:auto;right:18px;bottom:auto;top:110px;max-height:calc(100vh - 220px)}
+  .pdot{width:8px;height:8px;border-radius:50%;background:#f59e0b}.pdot.on{background:#22c55e}
+  .pavs{display:flex}.pavs .avatar{margin-left:-6px;box-shadow:0 0 0 2px var(--panel2);font-size:10px!important}
+  #partyPanel{position:fixed;left:96px;bottom:64px;z-index:120;width:320px;max-height:70vh;display:flex;flex-direction:column;gap:8px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .pcode{display:flex;align-items:center;gap:8px}.pcode span{flex:1;font:800 22px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--accent)}
+  .pmem{display:flex;flex-wrap:wrap;gap:8px}.pmem>div{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--chip);border-radius:999px;padding:3px 10px 3px 3px}
+  .pchat{flex:1;min-height:80px;max-height:200px;overflow:auto;font-size:13px;display:flex;flex-direction:column;gap:4px;background:var(--chip);border-radius:10px;padding:8px}
+  .preact{display:flex;gap:4px;justify-content:space-between}.preact button{background:var(--chip);border:0;border-radius:10px;font-size:18px;padding:4px 7px;cursor:pointer}
+  .pburst{position:absolute;bottom:90px;font-size:44px;z-index:130;pointer-events:none;animation:pburst 2.6s ease-out forwards}
+  @keyframes pburst{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-30px) scale(1.1)}100%{transform:translateY(-320px) scale(1);opacity:0}}
+  .avatar.img{background-size:cover;background-position:center}
+  .avbtn{position:relative;background:none;border:0;padding:0;cursor:pointer;border-radius:28%}
+  .avbtn .avedit{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--panel)}
+  .avpick{width:min(620px,94vw);max-height:88vh;overflow:auto}
+  .avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px}
+  .avopt{background:none;border:0;padding:3px;border-radius:22px;cursor:pointer;display:flex;justify-content:center;transition:transform .12s}
+  .avopt:hover{transform:scale(1.08)}
+  .avopt.on{box-shadow:0 0 0 3px var(--accent)}
+  .pcard .avatar{transition:transform .15s,box-shadow .15s;border-radius:24px}
+  .pcard:hover .avatar,.pcard.on .avatar{transform:scale(1.06);box-shadow:0 0 0 3px var(--text)}
+  .pcard:hover{color:var(--text)}
+  .pname{font-size:16px;font-weight:600}
+  /* ---- theme picker ---- */
+  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .tcard{border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;background:none;text-align:left;cursor:pointer}
+  .tcard.on{border-color:var(--accent)}
+  .tcard .tprev{height:86px;display:flex;gap:6px;padding:10px;align-items:flex-end}
+  .tcard .tprev i{display:block;width:26px;height:40px;border-radius:5px}
+  .tcard .tname{padding:8px 12px;font-weight:600;font-size:14px;background:var(--panel)}
+  .tcard .tname small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap}
+  .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+  .sw.on{border-color:var(--text)}
+  /* ---- Podmac Modern: top pill bar, glass panels, big rounded artwork ---- */
+  [data-theme=podmac] .app{flex-direction:column}
+  [data-theme=podmac] nav{width:auto;height:auto;flex-direction:row;justify-content:center;gap:4px;padding:12px 20px 12px 96px;top:0;z-index:20;
+    background:rgba(16,26,52,.62);backdrop-filter:saturate(1.6) blur(22px);-webkit-backdrop-filter:saturate(1.6) blur(22px);border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}
+  [data-theme=podmac] nav .logo{position:absolute;left:96px;margin:0}
+  [data-theme=podmac] nav button{flex-direction:row;width:auto;padding:7px 16px;font-size:13px;font-weight:600;border-radius:999px;gap:7px;color:#b9c6e6}
+  [data-theme=podmac] nav button svg{width:16px;height:16px}
+  [data-theme=podmac] nav button.active{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 18px rgba(92,140,255,.35)}
+  [data-theme=podmac] main{padding:30px 40px 60px;max-width:1500px;margin:0 auto;width:100%}
+  [data-theme=podmac] h1{font-size:40px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#fff 40%,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  [data-theme=podmac] h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
+  [data-theme=podmac] .panel,[data-theme=podmac] .stream,[data-theme=podmac] .addon{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.08);backdrop-filter:blur(10px)}
+  [data-theme=podmac] .poster{box-shadow:0 10px 28px rgba(0,0,0,.45)}
+  [data-theme=podmac] .card:hover .poster{transform:translateY(-4px) scale(1.03);border-color:transparent;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 2px var(--accent)}
+  [data-theme=podmac] .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 38%);pointer-events:none}
+  [data-theme=podmac] .top input{border-radius:999px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);padding-left:18px}
+  [data-theme=podmac] .btn{border-radius:999px}
+  [data-theme=podmac] .hero{border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  /* ---- Terminal ---- */
+  [data-theme=terminal] *{text-shadow:0 0 6px rgba(51,255,102,.25)}
+  [data-theme=terminal] nav .logo svg{filter:grayscale(1) brightness(1.4) sepia(1) hue-rotate(70deg) saturate(5)}
+  [data-theme=terminal] .poster img{filter:grayscale(.6) contrast(1.1)}
+  [data-theme=terminal] .card:hover .poster img{filter:none}
+  [data-theme=terminal] h1::before{content:"> "}
+  [data-theme=terminal] .btn{text-transform:uppercase;letter-spacing:.05em}
+  /* ---- Arctic Light ---- */
+  [data-theme=arctic] .hero .desc{color:#334}
+  [data-theme=arctic] .btn.danger{background:#fde4e8}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="logo" title="TaeFlix"><svg viewBox="0 0 64 64" width="38" height="38"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="var(--panel2)"/><path d="M14 17h36a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H37v22a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4V26H14a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z" fill="url(#lg)"/><circle cx="47" cy="46" r="4" fill="url(#lg)"/></svg></div>
+    <button data-nav="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Board</button>
+    <button data-nav="discover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</button>
+    <button data-nav="anime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Anime</button>
+    <button data-nav="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4v16H5zM11 4h4v16h-4zM17 5l3 .8-3.8 14.5-3-.8z"/></svg>My List</button>
+    <button data-nav="addons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3h4v4a2 2 0 1 0 0 4v4h-4a2 2 0 1 1-4 0H3v-4a2 2 0 1 0 0-4V3z"/></svg>Addons</button>
+    <button data-nav="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</button>
+    <button data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    <div style="flex:1"></div>
+    <button id="profChip" data-nav="profiles" title="Switch profile"></button>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+"use strict";
+/* ---------------- storage ---------------- */
+/* Settings that belong to each profile; everything else (addons, TorBox key, caches) is shared */
+const PER_PROFILE = new Set(["library","theme","accent","subLang","subAuto","subSize","maxQ","minQ","player","cachedOnly","volume","muted","autoplay","homeOrder","homeHidden","spoilerFree","stats","subColor","subBg","customColors"]);
+let activeProfile = (() => { try{ return JSON.parse(localStorage.getItem("tf_activeProfile")); }catch(e){ return null; } })();
+const profKey = k => (PER_PROFILE.has(k) && activeProfile) ? `p_${activeProfile}_${k}` : k;
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem("tf_"+profKey(k)); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ localStorage.setItem("tf_"+profKey(k), JSON.stringify(v)); },
+  raw: { get(k, d){ try{ const v = localStorage.getItem("tf_"+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ localStorage.setItem("tf_"+k, JSON.stringify(v)); } }
+};
+/* ---------------- profiles ---------------- */
+const AVATAR_COLORS = ["#14b8a6","#5b8cff","#f59e0b","#e11d48","#8b5cf6","#10b981","#ec4899","#f97316"];
+let profiles = LS.raw.get("profiles", null);
+if (!profiles){
+  // first run of the profiles feature: turn existing data into the owner's profile
+  const id = "p" + Date.now().toString(36);
+  profiles = [{id, name:"Me", color:AVATAR_COLORS[0], admin:true}];
+  for (const k of PER_PROFILE){ const v = localStorage.getItem("tf_"+k); if (v != null) localStorage.setItem(`tf_p_${id}_${k}`, v); }
+  const lib = (() => { try{ return JSON.parse(localStorage.getItem(`tf_p_${id}_library`)) || {}; }catch(e){ return {}; } })();
+  for (const it of Object.values(lib)) if (!it.progress) it.list = true;   // old "In library" saves become watchlist items
+  localStorage.setItem(`tf_p_${id}_library`, JSON.stringify(lib));
+  LS.raw.set("profiles", profiles); LS.raw.set("activeProfile", id); activeProfile = id;
+}
+if (!profiles.some(p => p.id === activeProfile)){ activeProfile = profiles[0].id; LS.raw.set("activeProfile", activeProfile); }
+const curProfile = () => profiles.find(p => p.id === activeProfile) || profiles[0];
+const isAdmin = () => !!curProfile().admin;
+function saveProfiles(){ LS.raw.set("profiles", profiles); }
+async function sha(txt){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("taeflix:"+txt)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function switchProfile(id){
+  activeProfile = id; LS.raw.set("activeProfile", id); sessionStorage.setItem("tf_picked","1");
+  library = LS.get("library", {}); applyTheme(); paintProfileChip(); go("home"); render();
+}
+/* ---------------- themes ---------------- */
+const MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,monospace';
+const THEMES = {
+  teal:    {name:"Midnight Teal", desc:"Deep navy-black, bright teal", vars:{bg:"#0a1018","bg-rgb":"10,16,24","app-bg":"#0a1018",panel:"#111a25",panel2:"#18232f",line:"#223040",text:"#e6f1f3",text2:"#c3d4d8",muted:"#7f97a0",accent:"#14b8a6",accent2:"#2dd4bf","on-accent":"#04201c",chip:"rgba(255,255,255,.07)"}},
+  podmac:  {name:"Podmac Modern", desc:"Glassy navy, pill bar, big artwork", vars:{bg:"#0d1730","bg-rgb":"13,23,48","app-bg":"radial-gradient(1200px 700px at 15% -10%,#24407a 0%,transparent 60%),linear-gradient(180deg,#14234a 0%,#0b1428 55%,#0a1020 100%)",panel:"rgba(255,255,255,.05)",panel2:"rgba(255,255,255,.08)",line:"rgba(255,255,255,.10)",text:"#f2f5ff",text2:"#c8d2ee",muted:"#8d9cc4",accent:"#5b8cff",accent2:"#9db8ff","on-accent":"#fff",chip:"rgba(255,255,255,.09)",r:"16px","poster-r":"14px"}},
+  amber:   {name:"Graphite & Amber", desc:"Warm charcoal with amber glow", vars:{bg:"#141312","bg-rgb":"20,19,18","app-bg":"#141312",panel:"#1c1b19",panel2:"#262421",line:"#34312c",text:"#f3eee6",text2:"#d6cfc3",muted:"#9b9286",accent:"#f59e0b",accent2:"#fbbf24","on-accent":"#241500",chip:"rgba(255,255,255,.07)"}},
+  crimson: {name:"Crimson Night", desc:"Black with deep cinema red", vars:{bg:"#0c0a0b","bg-rgb":"12,10,11","app-bg":"#0c0a0b",panel:"#161213",panel2:"#201a1b",line:"#2f2526",text:"#f5eded",text2:"#d9c9ca",muted:"#9c8a8c",accent:"#e11d48",accent2:"#fb7185","on-accent":"#fff",chip:"rgba(255,255,255,.07)"}},
+  arctic:  {name:"Arctic Light", desc:"Clean, bright and airy", vars:{bg:"#f4f7fb","bg-rgb":"244,247,251","app-bg":"#f4f7fb",panel:"#ffffff",panel2:"#eef2f7",line:"#dbe3ec",text:"#14202e",text2:"#33465a",muted:"#6a7c90",accent:"#0ea5e9",accent2:"#0284c7","on-accent":"#fff",chip:"rgba(10,30,60,.07)"}},
+  terminal:{name:"Terminal", desc:"Green-screen text, zero curves", vars:{bg:"#000","bg-rgb":"0,0,0","app-bg":"#000",panel:"#020a03",panel2:"#041206",line:"#0f3d16",text:"#33ff66",text2:"#2bd457",muted:"#1f9c40",accent:"#33ff66",accent2:"#7dff9c","on-accent":"#000",chip:"rgba(51,255,102,.1)",font:MONO,r:"0px","poster-r":"0px"}}
+};
+const ACCENTS = [
+  ["", "Theme default"], ["#14b8a6|#2dd4bf","Teal"], ["#0ea5e9|#38bdf8","Sky"], ["#5b8cff|#9db8ff","Blue"], ["#8b5cf6|#a78bfa","Violet"],
+  ["#ec4899|#f472b6","Pink"], ["#e11d48|#fb7185","Red"], ["#f97316|#fb923c","Orange"], ["#f59e0b|#fbbf24","Amber"], ["#84cc16|#a3e635","Lime"], ["#10b981|#34d399","Emerald"], ["#e5e7eb|#ffffff","Silver"]
+];
+function hexRgb(h){ const n = parseInt(String(h).replace("#","").padEnd(6,"0").slice(0,6),16); return [n>>16, (n>>8)&255, n&255]; }
+function mixHex(a, b, t){ const x = hexRgb(a), y = hexRgb(b); return "#" + x.map((v,i) => Math.round(v + (y[i]-v)*t).toString(16).padStart(2,"0")).join(""); }
+function inkFor(hex){ const n = parseInt(hex.slice(1),16); const r=n>>16, g=(n>>8)&255, b=n&255; return (0.299*r+0.587*g+0.114*b) > 150 ? "#0b0b0b" : "#ffffff"; }
+function applyTheme(){
+  const id = THEMES[LS.get("theme","teal")] ? LS.get("theme","teal") : "teal";
+  const th = THEMES[id], root = document.documentElement;
+  root.dataset.theme = id;
+  root.removeAttribute("style");
+  const base = {font:'-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif', r:"12px", "poster-r":"12px"};
+  for (const [k,v] of Object.entries({...base, ...th.vars})) root.style.setProperty("--"+k, v);
+  const acc = LS.get("accent","");
+  if (acc){ const [a1,a2] = acc.split("|"); root.style.setProperty("--accent",a1); root.style.setProperty("--accent2",a2); root.style.setProperty("--on-accent", inkFor(a1)); }
+  const cc = LS.get("customColors", null);
+  if (cc){
+    const set = (k,v) => root.style.setProperty("--"+k, v);
+    if (cc.bg){ const [r,g,b] = hexRgb(cc.bg); set("bg", cc.bg); set("bg-rgb", `${r},${g},${b}`); set("app-bg", cc.bg); }
+    if (cc.panel){ set("panel", cc.panel); set("panel2", mixHex(cc.panel, cc.text || inkFor(cc.panel), .07)); set("line", mixHex(cc.panel, cc.text || inkFor(cc.panel), .14)); }
+    if (cc.text){ set("text", cc.text); set("text2", mixHex(cc.text, cc.bg || "#000000", .18)); set("muted", mixHex(cc.text, cc.bg || "#000000", .45)); const [r,g,b] = hexRgb(cc.text); set("chip", `rgba(${r},${g},${b},.08)`); }
+    if (cc.accent){ set("accent", cc.accent); set("accent2", mixHex(cc.accent, "#ffffff", .25)); set("on-accent", inkFor(cc.accent)); }
+  }
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = th.vars.bg;
+}
+applyTheme();
+
+const CINEMETA = "https://v3-cinemeta.strem.io/manifest.json";
+const OPENSUBS = "https://opensubtitles-v3.strem.io/manifest.json";
+const KITSU = "https://anime-kitsu.strem.fun/manifest.json";
+let addons = LS.get("addons", null);   // [{url, manifest}]
+let library = LS.get("library", {});   // per profile: id -> {id,type,name,poster,list:bool,progress:{videoId,t,d,at}}
+
+/* ---------------- helpers ---------------- */
+const $ = (s, r=document) => r.querySelector(s);
+const main = $("#main");
+function el(tag, attrs={}, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v==null || v===false) continue;
+    if (k==="class") e.className = v;
+    else if (k==="text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k==="style" && typeof v==="object") Object.assign(e.style, v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()){ if (c==null||c===false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function safeUrl(u){ try{ const x = new URL(u); return (x.protocol==="https:"||x.protocol==="http:") ? x.href : null; }catch(e){ return null; } }
+function bgImg(u){ const s = safeUrl(u); return s ? `url("${s.replace(/"/g,'%22')}")` : ""; }
+// In-app text/PIN dialog (window.prompt doesn't exist in the Mac app)
+function ask(title, {password=false, placeholder="", value=""} = {}){
+  return new Promise(resolve => {
+    const inp = el("input",{type:password?"password":"text",placeholder,value,autocomplete:"off",inputmode:password?"numeric":null,style:{width:"100%"}});
+    const done = v => { ov.remove(); resolve(v); };
+    const ov = el("div",{class:"modal"}, el("div",{class:"panel",style:{width:"min(380px,90vw)"}},
+      el("h2",{style:{marginTop:0},text:title}), inp,
+      el("div",{style:{display:"flex",gap:"8px",justifyContent:"flex-end",marginTop:"14px"}},
+        el("button",{class:"btn ghost",text:"Cancel",onclick:()=>done(null)}), el("button",{class:"btn",text:"OK",onclick:()=>done(inp.value)}))));
+    inp.addEventListener("keydown", e => { if (e.key==="Enter") done(inp.value); if (e.key==="Escape") done(null); });
+    ov.addEventListener("click", e => { if (e.target === ov) done(null); });
+    document.body.append(ov); setTimeout(() => inp.focus(), 0);
+  });
+}
+function toast(msg, ms=2600){ const t = el("div",{class:"toast",text:msg}); document.body.append(t); setTimeout(()=>t.remove(), ms); }
+function normalizeManifestUrl(u){
+  u = (u||"").trim();
+  if (u.startsWith("stremio://")) u = "https://" + u.slice("stremio://".length);
+  if (!/^https?:\/\//.test(u)) u = "https://" + u;
+  u = u.replace(/\/configure\/?$/, "");
+  if (!/manifest\.json(\?.*)?$/.test(u)) u = u.replace(/\/$/,"") + "/manifest.json";
+  return u;
+}
+function baseOf(url){ return url.replace(/\/manifest\.json(\?.*)?$/, ""); }
+/* in-flight de-dupe + memory cache + persistent cache (stale-while-revalidate) */
+const memCache = new Map(), inflight = new Map();
+const TTL = {catalog: 60*60e3, meta: 24*60*60e3, stream: 15*60e3, manifest: 24*60*60e3};
+function slimMetas(d){
+  if (d && Array.isArray(d.metas)) return {metas: d.metas.map((m,i) => i < 8
+    ? ({id:m.id,type:m.type,name:m.name,poster:m.poster,releaseInfo:m.releaseInfo,year:m.year,background:m.background,imdbRating:m.imdbRating,genres:(m.genres||m.genre||[]).slice(0,4),description:(m.description||"").slice(0,300)})
+    : ({id:m.id,type:m.type,name:m.name,poster:m.poster,releaseInfo:m.releaseInfo,year:m.year}))};
+  return d;
+}
+const PC = { // persistent cache in localStorage, pruned oldest-first when full
+  key: u => "tfc_" + u,
+  get(u){ try{ return JSON.parse(localStorage.getItem(this.key(u))); }catch(e){ return null; } },
+  set(u, data){
+    const v = JSON.stringify({at: Date.now(), data});
+    for (let i = 0; i < 3; i++){
+      try{ localStorage.setItem(this.key(u), v); return; }
+      catch(e){ this.prune(); }
+    }
+  },
+  prune(){
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("tfc_")) { try{ items.push([k, JSON.parse(localStorage.getItem(k)).at||0]); }catch(e){ items.push([k,0]); } } }
+    items.sort((a,b)=>a[1]-b[1]).slice(0, Math.max(10, Math.ceil(items.length/3))).forEach(([k]) => localStorage.removeItem(k));
+  }
+};
+// kind: catalog|meta|stream|manifest|null. Returns cached data instantly when available;
+// stale catalog/meta data is returned at once and refreshed in the background.
+async function cachedJSON(url, kind, onFresh){
+  const ttl = TTL[kind] || 0;
+  const now = Date.now();
+  const m = memCache.get(url);
+  if (m && now - m.at < ttl) return m.data;
+  const persist = kind === "catalog" || kind === "meta";
+  const p = m || (persist ? PC.get(url) : null);
+  const fetchIt = () => {
+    if (inflight.has(url)) return inflight.get(url);
+    const pr = getJSON(url, kind === "stream" ? 30000 : 20000).then(d => {
+      d = kind === "catalog" ? slimMetas(d) : d;
+      memCache.set(url, {at: Date.now(), data: d});
+      if (persist) PC.set(url, d);
+      return d;
+    }).finally(() => inflight.delete(url));
+    inflight.set(url, pr); return pr;
+  };
+  if (p && p.data){
+    if (now - p.at >= ttl){ fetchIt().then(d => onFresh && onFresh(d)).catch(()=>{}); }
+    memCache.set(url, {at: p.at, data: p.data});
+    return p.data;
+  }
+  return fetchIt();
+}
+async function getJSON(url, timeout=20000){
+  const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), timeout);
+  try{
+    const r = await fetch(url, {signal: ctl.signal});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(tm); }
+}
+function addonUrl(addon, resource, type, id, extra){
+  let u = `${baseOf(addon.url)}/${resource}/${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
+  if (extra) u += "/" + extra;
+  return u + ".json";
+}
+function addonReq(addon, resource, type, id, extra, onFresh){
+  const kind = resource === "catalog" ? (extra && extra.startsWith("search=") ? "stream" /* short-lived */ : "catalog") : resource;
+  return cachedJSON(addonUrl(addon, resource, type, id, extra), kind, onFresh);
+}
+function supports(addon, resource, type, id){
+  const m = addon.manifest; if (!m) return false;
+  for (const r of (m.resources||[])){
+    const name = typeof r === "string" ? r : r.name;
+    if (name !== resource) continue;
+    const types = (typeof r === "object" && r.types) || m.types || [];
+    const prefixes = (typeof r === "object" && r.idPrefixes) || m.idPrefixes;
+    if (types.length && !types.includes(type)) continue;
+    if (id && prefixes && prefixes.length && !prefixes.some(p => id.startsWith(p))) continue;
+    return true;
+  }
+  return false;
+}
+function hideKey(url){ return url.replace(/(torbox|realdebrid|alldebrid|premiumize|debridlink|offcloud|putio)=([^|/]+)/gi, "$1=•••••"); }
+function saveAddons(){ LS.set("addons", addons); }
+function saveLib(){ LS.set("library", library); }
+function fmtTime(s){ s = Math.floor(s||0); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0"); }
+
+/* ---------------- addons ---------------- */
+async function installAddon(rawUrl, silent){
+  const url = normalizeManifestUrl(rawUrl);
+  const manifest = await getJSON(url);
+  if (!manifest || !manifest.id) throw new Error("That link didn't return an addon manifest.");
+  const i = addons.findIndex(a => a.manifest && a.manifest.id === manifest.id);
+  if (i >= 0) addons[i] = {url, manifest}; else addons.push({url, manifest});
+  saveAddons();
+  if (!silent) toast(`Installed ${manifest.name}`);
+  return manifest;
+}
+async function ensureDefaults(){
+  if (!addons){
+    addons = [];
+    try{ await installAddon(CINEMETA, true); }catch(e){ toast("Couldn't reach Cinemeta: " + e.message, 5000); }
+  }
+  if (!LS.raw.get("kitsuAdded", false)){
+    try{ await installAddon(KITSU, true); LS.raw.set("kitsuAdded", true); }catch(e){}
+  }
+  if (!LS.get("subsAdded", false)){
+    try{ await installAddon(OPENSUBS, true); LS.set("subsAdded", true); }catch(e){}
+  }
+}
+
+/* ---------------- router ---------------- */
+let route = {name:"home"};
+let player = null;
+function go(name, params={}){ route = {name, ...params}; location.hash = encodeURIComponent(JSON.stringify(route)); }
+window.addEventListener("hashchange", () => {
+  if (!window.TF_WEB && /party=/.test(location.hash)){ const c = location.hash.match(/party=([A-Za-z0-9]+)/); history.replaceState(null, "", location.pathname); if (c) partyJoin(c[1]); return; }
+  if (!window.TF_WEB && /invite=/.test(location.hash)){ const c = location.hash.match(/invite=([A-Za-z0-9_-]+)/); history.replaceState(null, "", location.pathname); if (c) acceptInvite(c[1]); return; }
+  closePlayer(true);
+  try{ route = JSON.parse(decodeURIComponent(location.hash.slice(1))) || {name:"home"}; }catch(e){ route = {name:"home"}; }
+  render();
+});
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.nav)));
+
+function topBar(q=""){
+  const inp = el("input",{type:"search",placeholder:"Search movies & series…",value:q});
+  inp.addEventListener("keydown", e => { if (e.key==="Enter" && inp.value.trim()) go("search",{q:inp.value.trim()}); });
+  return el("div",{class:"top"}, inp, el("button",{class:"btn ghost partybtn",title:"Watch together",text:party.code ? `👥 Party ${party.code}` : "👥 Watch party",onclick:()=>partyDialog()}));
+}
+const quickMeta = new Map(); // id -> card meta, for instant detail headers
+function posterImg(u, eager){
+  const s = safeUrl(u); if (!s) return null;
+  const i = el("img",{src:s, alt:"", loading:eager?"eager":"lazy", decoding:"async", draggable:"false"});
+  i.addEventListener("load", () => i.classList.add("ld"), {once:true});
+  i.addEventListener("error", () => i.remove(), {once:true});
+  return i;
+}
+let hoverTimer = null;
+function prefetchMeta(type, id){ addons.filter(a => supports(a,"meta",type,id)).slice(0,1).forEach(a => addonReq(a,"meta",type,id).catch(()=>{})); }
+function card(meta, type){
+  const t = meta.type || type;
+  quickMeta.set(meta.id, {...meta, type:t});
+  const lib = library[meta.id];
+  const p = lib && lib.progress && lib.progress.d ? Math.min(100, lib.progress.t / lib.progress.d * 100) : 0;
+  const poster = el("div",{class:"poster"}, el("div",{class:"ph",text:meta.name||meta.id}), posterImg(meta.poster));
+  if (p) poster.append(el("div",{class:"prog",style:{width:p+"%"}}));
+  return el("div",{class:"card",onclick:()=>go("detail",{type:t,id:meta.id}),
+      onmouseenter:()=>{ clearTimeout(hoverTimer); hoverTimer = setTimeout(()=>prefetchMeta(t, meta.id), 180); },
+      onmouseleave:()=>clearTimeout(hoverTimer)},
+    poster,
+    el("div",{class:"t",text:meta.name||meta.id}),
+    el("div",{class:"s",text:[meta.releaseInfo||meta.year, t==="series"?"Series":t==="movie"?"Movie":t].filter(Boolean).join(" · ")}));
+}
+
+/* ---------- generated profile pictures ---------- */
+const AV_PAL = [["#14b8a6","#0e7490"],["#5b8cff","#3730a3"],["#f59e0b","#c2410c"],["#e11d48","#7e22ce"],["#8b5cf6","#4338ca"],["#10b981","#166534"],["#ec4899","#9d174d"],["#f97316","#b91c1c"],["#22d3ee","#1d4ed8"],["#a3e635","#15803d"],["#facc15","#ea580c"],["#64748b","#1e293b"]];
+const AV_BODY = ["#fde68a","#fca5a5","#a7f3d0","#bfdbfe","#ddd6fe","#fbcfe8","#fed7aa","#e5e7eb","#99f6e4","#fef08a"];
+const AV_EMOJI = ["🦊","🐼","🐸","🐯","🐙","🦄","🐧","🐨","🦁","🐵","🐶","🐱","🐲","👽","🤖","👻","🎃","🍕","🌵","🚀","🎮","🍿","🎬","⚽","🌈","🔥","💎","🎧"];
+function avRand(seed){ let s = (seed * 2654435761) >>> 0 || 1; return n => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s % n; }; }
+function genAvatarSvg(seed){
+  const r = avRand(seed + 7), [g1,g2] = AV_PAL[r(AV_PAL.length)], body = AV_BODY[r(AV_BODY.length)], ink = "#1f2937";
+  const id = "g" + seed;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g2}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`;
+  // ears / top feature
+  const ears = r(6);
+  if (ears === 1) s += `<path d="M24 38 L30 12 L46 30Z M76 38 L70 12 L54 30Z" fill="${body}"/>`;
+  if (ears === 2) s += `<ellipse cx="36" cy="20" rx="7" ry="18" fill="${body}"/><ellipse cx="64" cy="20" rx="7" ry="18" fill="${body}"/>`;
+  if (ears === 3) s += `<circle cx="27" cy="30" r="11" fill="${body}"/><circle cx="73" cy="30" r="11" fill="${body}"/>`;
+  if (ears === 4) s += `<line x1="50" y1="26" x2="50" y2="10" stroke="${ink}" stroke-width="3"/><circle cx="50" cy="9" r="5" fill="${g1}" stroke="${ink}" stroke-width="2"/>`;
+  if (ears === 5) s += `<path d="M30 30 Q34 8 44 26 M70 30 Q66 8 56 26" stroke="${body}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  // body
+  const shape = r(3);
+  s += shape === 0 ? `<circle cx="50" cy="58" r="32" fill="${body}"/>`
+     : shape === 1 ? `<rect x="19" y="27" width="62" height="62" rx="20" fill="${body}"/>`
+     : `<path d="M50 24 C78 24 84 44 82 62 C80 82 66 90 50 90 C34 90 20 82 18 62 C16 44 22 24 50 24Z" fill="${body}"/>`;
+  // eyes
+  const eyes = r(6), ey = 54;
+  if (eyes === 0) s += `<circle cx="39" cy="${ey}" r="4.5" fill="${ink}"/><circle cx="61" cy="${ey}" r="4.5" fill="${ink}"/>`;
+  if (eyes === 1) s += `<circle cx="38" cy="${ey}" r="9" fill="#fff"/><circle cx="62" cy="${ey}" r="9" fill="#fff"/><circle cx="40" cy="${ey+1}" r="4.5" fill="${ink}"/><circle cx="64" cy="${ey+1}" r="4.5" fill="${ink}"/><circle cx="41.5" cy="${ey-1}" r="1.5" fill="#fff"/><circle cx="65.5" cy="${ey-1}" r="1.5" fill="#fff"/>`;
+  if (eyes === 2) s += `<path d="M33 ${ey} Q39 ${ey+5} 45 ${ey} M55 ${ey} Q61 ${ey+5} 67 ${ey}" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (eyes === 3) s += `<circle cx="39" cy="${ey}" r="4.5" fill="${ink}"/><path d="M55 ${ey} L67 ${ey}" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (eyes === 4) s += `<rect x="28" y="${ey-7}" width="44" height="13" rx="6.5" fill="${ink}"/><rect x="33" y="${ey-4}" width="12" height="4" rx="2" fill="${g1}"/>`;
+  if (eyes === 5) s += `<circle cx="50" cy="${ey-2}" r="11" fill="#fff"/><circle cx="51" cy="${ey-1}" r="5.5" fill="${ink}"/><circle cx="53" cy="${ey-3}" r="1.8" fill="#fff"/>`;
+  // mouth
+  const mouth = r(5), my = 72;
+  if (mouth === 0) s += `<path d="M42 ${my} Q50 ${my+8} 58 ${my}" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (mouth === 1) s += `<path d="M41 ${my-1} Q50 ${my+12} 59 ${my-1}Z" fill="${ink}"/><path d="M45 ${my+4} Q50 ${my+8} 55 ${my+4}" fill="#f472b6"/>`;
+  if (mouth === 2) s += `<path d="M42 ${my} Q46 ${my+4} 50 ${my} Q54 ${my+4} 58 ${my}" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  if (mouth === 3) s += `<ellipse cx="50" cy="${my+2}" rx="4.5" ry="5.5" fill="${ink}"/>`;
+  if (mouth === 4) s += `<path d="M41 ${my} L59 ${my}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M44 ${my} L46 ${my+5} L48 ${my}Z M52 ${my} L54 ${my+5} L56 ${my}Z" fill="#fff"/>`;
+  // extras
+  const extra = r(5);
+  if (extra === 1) s += `<ellipse cx="30" cy="66" rx="6" ry="3.5" fill="#f472b6" opacity=".55"/><ellipse cx="70" cy="66" rx="6" ry="3.5" fill="#f472b6" opacity=".55"/>`;
+  if (extra === 2 && eyes !== 4 && eyes !== 5) s += `<circle cx="39" cy="${ey}" r="10" fill="none" stroke="${ink}" stroke-width="2.5"/><circle cx="61" cy="${ey}" r="10" fill="none" stroke="${ink}" stroke-width="2.5"/><line x1="49" y1="${ey}" x2="51" y2="${ey}" stroke="${ink}" stroke-width="2.5"/>`;
+  if (extra === 3 && ears === 0) s += `<path d="M32 30 L50 6 L68 30Z" fill="${g1}" stroke="#fff" stroke-width="2"/><circle cx="50" cy="6" r="4" fill="#fff"/>`;
+  if (extra === 4) s += `<circle cx="34" cy="80" r="2" fill="${g2}" opacity=".5"/><circle cx="66" cy="42" r="2.5" fill="${g2}" opacity=".4"/><circle cx="70" cy="78" r="1.8" fill="${g2}" opacity=".5"/>`;
+  return s + "</svg>";
+}
+const avCache = new Map();
+function genAvatarUrl(seed){ if (!avCache.has(seed)) avCache.set(seed, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(genAvatarSvg(seed))); return avCache.get(seed); }
+function avatar(p, size=34){
+  const pic = p.pic || "";
+  const a = el("span",{class:"avatar"});
+  Object.assign(a.style,{width:size+"px",height:size+"px",fontSize:Math.round(size*.45)+"px"});
+  if (pic.startsWith("gen:")) { a.classList.add("img"); a.style.backgroundImage = `url("${genAvatarUrl(+pic.slice(4))}")`; }
+  else if (pic.startsWith("emoji:")) { a.textContent = pic.slice(6); a.style.background = `linear-gradient(135deg, ${p.color||"#14b8a6"}, ${mixHex(p.color||"#14b8a6","#000000",.45)})`; a.style.fontSize = Math.round(size*.58)+"px"; }
+  else { a.textContent = (p.name||"?").trim().charAt(0).toUpperCase(); a.style.background = p.color || AVATAR_COLORS[[...(p.name||"?")].reduce((n,c)=>n+c.charCodeAt(0),0) % AVATAR_COLORS.length]; }
+  return a;
+}
+function pickAvatar(p){
+  return new Promise(resolve => {
+    let page = Math.floor(Math.random()*1000);
+    const done = v => { ov.remove(); resolve(v); };
+    const opt = (pic, label) => { const b = el("button",{class:"avopt"+((p.pic||"")===pic?" on":""),title:label||"",onclick:()=>done(pic)}, avatar({...p, pic}, 64)); return b; };
+    const genGrid = el("div",{class:"avgrid"});
+    const fillGen = () => { genGrid.replaceChildren(...Array.from({length:18}, (_,i) => opt("gen:" + (page*18 + i)))); };
+    fillGen();
+    const ov = el("div",{class:"modal"}, el("div",{class:"panel avpick"},
+      el("div",{style:{display:"flex",alignItems:"center",gap:"10px"}}, el("h2",{style:{margin:0,flex:1},text:`Pick a picture for ${p.name}`}),
+        el("button",{class:"btn ghost sm",text:"✕",onclick:()=>done(null)})),
+      el("div",{style:{display:"flex",alignItems:"center",gap:"10px",margin:"14px 0 8px"}}, el("b",{text:"Generated critters"}), el("div",{style:{flex:1}}),
+        el("button",{class:"btn ghost sm",text:"🎲 Generate more",onclick:()=>{ page = Math.floor(Math.random()*100000); fillGen(); }})),
+      genGrid,
+      el("b",{style:{display:"block",margin:"14px 0 8px"},text:"Emoji"}),
+      el("div",{class:"avgrid"}, AV_EMOJI.map(e => opt("emoji:" + e))),
+      el("div",{style:{display:"flex",gap:"8px",justifyContent:"flex-end",marginTop:"14px"}},
+        el("button",{class:"btn ghost",text:"Use initial letter",onclick:()=>done("")}))));
+    ov.addEventListener("click", e => { if (e.target === ov) done(null); });
+    document.addEventListener("keydown", function esc(e){ if (e.key === "Escape") { document.removeEventListener("keydown", esc); if (ov.isConnected) done(null); } });
+    document.body.append(ov);
+  });
+}
+function paintProfileChip(){
+  const c = document.getElementById("profChip"); if (!c) return;
+  const p = curProfile(); c.replaceChildren(avatar(p, 30), el("span",{text:p.name}));
+  const ad = document.querySelector('nav button[data-nav="addons"]'); if (ad) ad.style.display = isAdmin() ? "" : "none";
+  const adm = document.querySelector('nav button[data-nav="admin"]'); if (adm) adm.style.display = isAdmin() ? "" : "none";
+  const an = document.querySelector('nav button[data-nav="anime"]'); if (an) an.style.display = limits().noAnime ? "none" : "";
+}
+async function render(){
+  paintProfileChip();
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === route.name || (route.name==="search"&&b.dataset.nav==="discover")));
+  main.innerHTML = "";
+  window.scrollTo(0,0);
+  const r = route;
+  if (r.name === "detail") return renderDetail(r);
+  if (r.name === "discover") return renderDiscover(r);
+  if (r.name === "search") return renderSearch(r);
+  if (r.name === "library") return renderLibrary();
+  if (r.name === "addons") return isAdmin() ? renderAddons() : renderHome();
+  if (r.name === "settings") return renderSettings();
+  if (r.name === "profiles") return renderProfiles();
+  if (r.name === "collection") return renderCollection(r);
+  if (r.name === "anime" && limits().noAnime) return renderHome();
+  if (r.name === "stats") return renderStats();
+  if (r.name === "admin") return isAdmin() ? renderAdmin() : renderHome();
+  if (r.name === "anime") return renderAnime(r);
+  return renderHome();
+}
+
+/* ---------------- TMDB trending (optional, live) ---------------- */
+function tmdbKey(){ return LS.get("tmdbKey",""); }
+async function tmdbGet(path){
+  const k = tmdbKey(); if (!k) throw new Error("no key");
+  const isToken = k.length > 60;
+  const url = "https://api.themoviedb.org/3" + path + (isToken ? "" : (path.includes("?")?"&":"?") + "api_key=" + encodeURIComponent(k));
+  const r = await fetch(url, isToken ? {headers:{Authorization:"Bearer "+k}} : {});
+  if (!r.ok) throw new Error(r.status===401 ? "TMDB key not accepted" : "HTTP "+r.status);
+  return r.json();
+}
+const TMDB_IMG = "https://image.tmdb.org/t/p/w342";
+async function pool(items, n, fn){ const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({length:Math.min(n, items.length)}, async () => { while (i < items.length){ const k = i++; out[k] = await fn(items[k]); } }));
+  return out; }
+async function tmdbRow(kind, window){ // kind: movie|tv, window: day|week
+  const ck = `tmdb_${kind}_${window}`; const c = LS.get(ck,null);
+  if (c && Date.now() - c.at < 3*3600*1000) return c.metas;
+  const res = await tmdbGet(`/trending/${kind}/${window}`);
+  const idCache = LS.get("tmdb_ids",{});
+  const metas = (await pool((res.results||[]), 6, async it => {
+    const key = kind+it.id;
+    let imdb = idCache[key];
+    if (imdb === undefined){ try{ imdb = (await tmdbGet(`/${kind}/${it.id}/external_ids`)).imdb_id || null; }catch(e){ return null; } idCache[key] = imdb; }
+    if (!imdb) return null;
+    return {id:imdb, type:kind==="tv"?"series":"movie", name:it.title||it.name, poster:it.poster_path?TMDB_IMG+it.poster_path:null,
+            releaseInfo:(it.release_date||it.first_air_date||"").slice(0,4)};
+  })).filter(Boolean);
+  LS.set("tmdb_ids", idCache); LS.set(ck, {at:Date.now(), metas});
+  return metas;
+}
+async function tmdbToMetas(results, kind){
+  const idCache = LS.raw.get("tmdb_ids",{});
+  const out = (await pool(results, 6, async it => {
+    const k = (it.media_type === "tv" || kind === "tv") ? "tv" : "movie";
+    const key = k + it.id;
+    let imdb = idCache[key];
+    if (imdb === undefined){ try{ imdb = (await tmdbGet(`/${k}/${it.id}/external_ids`)).imdb_id || null; }catch(e){ return null; } idCache[key] = imdb; }
+    if (!imdb) return null;
+    return {id:imdb, type:k==="tv"?"series":"movie", name:it.title||it.name, poster:it.poster_path?TMDB_IMG+it.poster_path:null, releaseInfo:(it.release_date||it.first_air_date||"").slice(0,4), _date: it.release_date||it.first_air_date||""};
+  })).filter(Boolean);
+  LS.raw.set("tmdb_ids", idCache);
+  return out;
+}
+async function tmdbRecommendations(imdbId, type){
+  const ck = "tmdb_rec_" + imdbId; const c = LS.raw.get(ck, null);
+  if (c && Date.now() - c.at < 24*3600e3) return c.metas;
+  const f = await tmdbGet(`/find/${encodeURIComponent(imdbId)}?external_source=imdb_id`);
+  const hit = (type === "series" ? f.tv_results : f.movie_results)[0] || f.movie_results[0] || f.tv_results[0];
+  if (!hit) return [];
+  const kind = f.tv_results.includes(hit) ? "tv" : "movie";
+  const rec = await tmdbGet(`/${kind}/${hit.id}/recommendations`);
+  const metas = await tmdbToMetas((rec.results||[]).slice(0,20), kind);
+  LS.raw.set(ck, {at:Date.now(), metas});
+  return metas;
+}
+const FRANCHISES = ["Harry Potter","The Lord of the Rings","The Hobbit","Star Wars","The Fast and the Furious","James Bond","Mission: Impossible","John Wick","Jurassic Park","Jurassic World","The Avengers","Spider-Man (MCU)","The Dark Knight","Pirates of the Caribbean","The Hunger Games","The Matrix","Toy Story","Shrek","Despicable Me","Back to the Future","Indiana Jones","Alien","Terminator","Rocky","Creed","Transformers","X-Men","Planet of the Apes","Ocean's","Kung Fu Panda","How to Train Your Dragon","The Conjuring","Saw","Scream","Bourne","Die Hard","Men in Black","Ice Age","Twilight","Dune","Godzilla (MonsterVerse)","Guardians of the Galaxy","Iron Man","Captain America","Thor","Deadpool","Mad Max","The Godfather","Kill Bill","Paddington"];
+async function franchiseList(){
+  const c = LS.raw.get("tmdb_franchises", null);
+  if (c && Date.now() - c.at < 7*24*3600e3) return c.list;
+  const list = (await pool(FRANCHISES, 5, async q => {
+    try{ const r = await tmdbGet(`/search/collection?query=${encodeURIComponent(q)}`); const h = (r.results||[])[0]; return h ? {id:h.id, name:h.name.replace(/ Collection$/,""), poster:h.poster_path?TMDB_IMG+h.poster_path:null, backdrop:h.backdrop_path?"https://image.tmdb.org/t/p/w780"+h.backdrop_path:null} : null; }catch(e){ return null; }
+  })).filter(Boolean).filter((x,i,a) => a.findIndex(y => y.id === x.id) === i);
+  LS.raw.set("tmdb_franchises", {at:Date.now(), list});
+  return list;
+}
+function renderCollectionsRow(){
+  if (!tmdbKey()){
+    if (isAdmin()) main.append(el("h2",{text:"Franchises & collections"}), el("p",{class:"muted"},"Add a free TMDB key in ", el("a",{href:"#",onclick:e=>{e.preventDefault();go("addons");},text:"Addons"}), " to see whole franchises in watch order."));
+    return;
+  }
+  const r = rowShell("Franchises & collections", "In watch order"); main.append(r.head, r.row);
+  franchiseList().then(list => {
+    const f = document.createDocumentFragment();
+    list.forEach(c => f.append(el("div",{class:"card",onclick:()=>go("collection",{id:c.id,title:c.name})},
+      el("div",{class:"poster"}, el("div",{class:"ph",text:c.name}), posterImg(c.poster)), el("div",{class:"t",text:c.name}), el("div",{class:"s",text:"Collection"}))));
+    r.row.replaceChildren(f);
+  }).catch(r.fail);
+}
+async function renderCollection(rt){
+  main.append(topBar(), el("h1",{text:rt.title || "Collection"}));
+  const grid = el("div",{class:"grid"}, el("span",{class:"spin"})); main.append(grid);
+  try{
+    const c = await tmdbGet(`/collection/${encodeURIComponent(rt.id)}`);
+    const today = new Date().toISOString().slice(0,10);
+    const parts = (c.parts||[]).filter(p => p.release_date).sort((a,b) => a.release_date.localeCompare(b.release_date));
+    const metas = await tmdbToMetas(parts, "movie");
+    if (route !== rt) return;
+    if (c.overview) grid.before(el("p",{class:"desc muted",text:c.overview}));
+    grid.replaceChildren(...metas.map((m,i) => { const cd = card(m,"movie"); cd.querySelector(".t").textContent = `${i+1}. ${m.name}`; if (m._date > today) cd.querySelector(".s").textContent = "Coming " + m._date; return cd; }));
+  }catch(e){ grid.replaceChildren(el("p",{class:"muted",text:"Couldn't load: "+e.message})); }
+}
+function tmdbRows(){
+  if (!tmdbKey()) return;
+  [["movie","day","Trending movies today"],["tv","day","Trending series today"],["movie","week","Trending movies this week"],["tv","week","Trending series this week"]].forEach(([k,w,label]) => {
+    const row = el("div",{class:"row"}, el("span",{class:"spin"}));
+    main.append(el("h2",{}, label+" ", el("small",{text:"TMDB · updates every few hours"})), row);
+    tmdbRow(k,w).then(ms => { row.innerHTML=""; ms.forEach(m=>row.append(card(m))); if(!ms.length) row.append(el("span",{class:"muted",text:"Empty"})); })
+      .catch(e => { row.innerHTML=""; row.append(el("span",{class:"muted",text:"Couldn't load: "+e.message})); });
+  });
+}
+
+/* ---------------- home / board ---------------- */
+function catalogsOf(addon){
+  const m = addon.manifest; if (!m || !supportsResource(m,"catalog")) return [];
+  return (m.catalogs||[]).filter(c => !(c.extra||[]).some(x => x.isRequired) && !(c.extraRequired||[]).length);
+}
+function supportsResource(m, name){ return (m.resources||[]).some(r => (typeof r==="string"?r:r.name) === name); }
+
+/* Home rows: each profile can reorder / hide them (Settings > Home screen) */
+function rowShell(title, sub, seeAll){
+  const row = el("div",{class:"row"}, el("span",{class:"spin"}));
+  const head = el("h2",{}, title+" ", sub ? el("small",{text:sub}) : null, seeAll ? el("button",{class:"btn ghost sm",text:"See all",onclick:seeAll}) : null);
+  return {head, row, fill(metas, type){ const f = document.createDocumentFragment(); metas.slice(0,30).forEach(m => f.append(card(m, type))); row.replaceChildren(f); if (!row.children.length) row.append(el("span",{class:"muted",text:"Nothing here yet"})); },
+          fail(e){ row.replaceChildren(el("span",{class:"muted",text:"Couldn't load: "+(e&&e.message||e)})); }};
+}
+const loadedPool = new Map();   // id -> meta from rows shown this session, for Surprise me
+function homeRowDefs(){
+  const defs = [];
+  defs.push({id:"hero", label:"Featured banner", render: renderHero});
+  defs.push({id:"continue", label:"Continue watching", render(){
+    const cont = Object.values(library).filter(x => x.progress && x.progress.t > 30 && (!x.progress.d || x.progress.t < x.progress.d*0.95)).sort((a,b)=>b.progress.at-a.progress.at);
+    if (!cont.length) return;
+    const r = rowShell("Continue watching"); main.append(r.head, r.row); r.fill(cont);
+  }});
+  defs.push({id:"watchlist", label:"Your watchlist", render(){
+    const wl = Object.values(library).filter(x => x.list).sort((a,b)=>(b.listAt||b.added||0)-(a.listAt||a.added||0));
+    if (!wl.length) return;
+    const r = rowShell("Your watchlist", null, ()=>go("library")); main.append(r.head, r.row); r.fill(wl);
+  }});
+  defs.push({id:"because", label:"Because you watched…", render: renderBecause});
+  defs.push({id:"collections", label:"Franchises & collections", render: renderCollectionsRow});
+  if (tmdbKey()) [["movie","day","Trending movies today"],["tv","day","Trending series today"],["movie","week","Trending movies this week"],["tv","week","Trending series this week"]].forEach(([k,w,label]) =>
+    defs.push({id:`tmdb_${k}_${w}`, label, render(){ const r = rowShell(label, "TMDB · updates every few hours"); main.append(r.head, r.row); tmdbRow(k,w).then(ms => { ms.forEach(m => loadedPool.set(m.id, m)); r.fill(ms); }).catch(r.fail); }}));
+  addons.forEach(a => catalogsOf(a).forEach(c => {
+    if (a.manifest.id === "com.linvo.kitsu" || /kitsu/.test(a.manifest.id)) return;   // anime lives in the Anime corner
+    const nice = a.manifest.id==="com.linvo.cinemeta" ? ({top:"Popular right now",imdbRating:"Featured (top rated)",year:"New this year"})[c.id] : null;
+    const label = `${nice||c.name||c.id} · ${c.type==="series"?"Series":c.type==="movie"?"Movies":c.type}`;
+    defs.push({id:`cat_${a.manifest.id}_${c.type}_${c.id}`, label, render(){
+      const r = rowShell(nice||c.name||c.id, `${c.type==="series"?"Series":c.type==="movie"?"Movies":c.type} · ${a.manifest.name}`, ()=>go("discover",{addon:a.manifest.id,type:c.type,cat:c.id}));
+      main.append(r.head, r.row);
+      const fill = res => { (res.metas||[]).forEach(m => loadedPool.set(m.id, {...m, type:m.type||c.type})); r.fill(res.metas||[], c.type); };
+      addonReq(a,"catalog",c.type,c.id,null,fill).then(fill).catch(r.fail);
+    }});
+  }));
+  return defs;
+}
+function orderedRows(){
+  const defs = homeRowDefs(), order = LS.get("homeOrder", []), hidden = new Set(LS.get("homeHidden", []));
+  defs.sort((a,b) => { const ia = order.indexOf(a.id), ib = order.indexOf(b.id); return (ia<0?999+defs.indexOf(a):ia) - (ib<0?999+defs.indexOf(b):ib); });
+  return defs.map(d => ({...d, hidden: hidden.has(d.id)}));
+}
+function renderHome(){
+  const surprise = el("button",{class:"btn ghost",title:"Pick something for me",text:"🎲 Surprise me",onclick:surpriseMe});
+  const tb = topBar(); tb.append(surprise); main.append(tb);
+  if (!hasStreamAddon() && isAdmin()){
+    main.append(el("div",{class:"panel",style:{margin:"6px 0 10px"}},
+      el("b",{text:"Almost ready. "}), "Connect TorBox with Torrentio or Comet so titles have streams. ",
+      el("button",{class:"btn sm",onclick:()=>go("addons"),text:"Set up addons"})));
+  }
+  for (const d of orderedRows()) if (!d.hidden) { try{ d.render(); }catch(e){ console.error(e); } }
+}
+async function surpriseMe(){
+  const seen = new Set(Object.values(library).filter(x => x.progress).map(x => x.id));
+  let pool = [...loadedPool.values()].filter(m => !seen.has(m.id));
+  if (!pool.length){
+    const cm = addons.find(a => a.manifest.id === "com.linvo.cinemeta");
+    if (cm) { try{ const r = await addonReq(cm,"catalog","movie","top"); pool = (r.metas||[]).map(m=>({...m,type:"movie"})); }catch(e){} }
+  }
+  if (!pool.length) return toast("Nothing to pick from yet");
+  const m = pool[Math.floor(Math.random()*pool.length)];
+  toast("🎲 How about " + m.name + "?");
+  go("detail",{type:m.type||"movie", id:m.id});
+}
+async function renderHero(){
+  const cm = addons.find(a => a.manifest.id === "com.linvo.cinemeta"); if (!cm) return;
+  const box = el("div",{class:"feat"}); main.append(box);
+  let res; try{ res = await addonReq(cm,"catalog","movie","top"); }catch(e){ box.remove(); return; }
+  const items = (res.metas||[]).filter(m => m.background || m.poster).slice(0,6);
+  if (!items.length) return box.remove();
+  let i = 0;
+  const show = () => {
+    const m = items[i % items.length];
+    box.style.backgroundImage = bgImg(m.background || m.poster);
+    box.replaceChildren(el("div",{class:"feat-in"},
+      el("div",{class:"muted",style:{fontSize:"12px",letterSpacing:".12em",textTransform:"uppercase"},text:"Popular right now"}),
+      el("h1",{text:m.name}),
+      el("div",{class:"chips"}, [m.releaseInfo, m.imdbRating && ("★ "+m.imdbRating), ...(m.genres||[]).slice(0,3)].filter(Boolean).map(x => el("span",{class:"chip",text:x}))),
+      m.description ? el("p",{class:"desc",text:m.description.length > 220 ? m.description.slice(0,217)+"…" : m.description}) : null,
+      el("div",{style:{display:"flex",gap:"10px"}}, el("button",{class:"btn",text:"▶ Watch",onclick:()=>go("detail",{type:"movie",id:m.id})}),
+        el("button",{class:"btn ghost",text:(library[m.id]&&library[m.id].list)?"✓ On watchlist":"+ Watchlist",onclick:e=>{ const it = library[m.id] || {id:m.id,type:"movie",name:m.name,poster:m.poster,added:Date.now()}; it.list = !it.list; it.listAt = Date.now(); library[m.id] = it; saveLib(); e.target.textContent = it.list ? "✓ On watchlist" : "+ Watchlist"; }})),
+      el("div",{class:"dots"}, items.map((_,k) => el("button",{class:k===i%items.length?"on":"",onclick:()=>{ i = k; show(); }})))));
+  };
+  show();
+  const tm = setInterval(() => { if (!box.isConnected) return clearInterval(tm); if (document.hidden || player) return; i++; show(); }, 9000);
+}
+async function renderBecause(){
+  // Most recently watched title -> similar titles (TMDB recommendations if a key is set, otherwise same-genre picks)
+  const last = Object.values(library).filter(x => x.progress).sort((a,b)=>b.progress.at-a.progress.at)[0];
+  if (!last) return;
+  const r = rowShell("Because you watched " + last.name); main.append(r.head, r.row);
+  const seen = new Set(Object.keys(library));
+  try{
+    if (tmdbKey()){
+      const ms = await tmdbRecommendations(last.id, last.type);
+      if (ms.length) return r.fill(ms.filter(m => !seen.has(m.id)));
+    }
+    let genres = last.genres;
+    if (!genres){ const meta = await fetchMeta(last.type, last.id); genres = meta && (meta.genres || meta.genre); if (genres){ last.genres = genres; saveLib(); } }
+    const cm = addons.find(a => a.manifest.id === "com.linvo.cinemeta");
+    if (!cm || !genres || !genres.length) return r.row.parentNode && (r.head.remove(), r.row.remove());
+    const res = await addonReq(cm, "catalog", last.type, "top", "genre=" + encodeURIComponent(genres[0]));
+    r.fill((res.metas||[]).filter(m => !seen.has(m.id)), last.type);
+  }catch(e){ r.fail(e); }
+}
+function hasStreamAddon(){ return addons.some(a => a.manifest && supportsResource(a.manifest,"stream")); }
+
+/* ---------------- discover ---------------- */
+function renderDiscover(r){
+  main.append(topBar(), el("h1",{text:"Discover"}));
+  const all = addons.flatMap(a => catalogsOf(a).map(c => ({a,c})));
+  if (!all.length){ main.append(el("p",{class:"muted",text:"No catalogs installed."})); return; }
+  const types = [...new Set(all.map(x=>x.c.type))];
+  const type = r.type && types.includes(r.type) ? r.type : types[0];
+  const ofType = all.filter(x=>x.c.type===type);
+  let cur = ofType.find(x => x.a.manifest.id===r.addon && x.c.id===r.cat) || ofType[0];
+  const genreOpt = (cur.c.extra||[]).find(x=>x.name==="genre") || (cur.c.genres ? {options:cur.c.genres} : null);
+  const tTabs = el("div",{class:"tabs"}, types.map(t => el("button",{class:t===type?"on":"",text:t==="series"?"Series":t==="movie"?"Movies":t,onclick:()=>go("discover",{type:t})})));
+  const cTabs = el("div",{class:"tabs"}, ofType.map(x => el("button",{class:x===cur?"on":"",text:`${x.c.name||x.c.id}${addons.length>1?" ("+x.a.manifest.name+")":""}`,onclick:()=>go("discover",{type,addon:x.a.manifest.id,cat:x.c.id})})));
+  main.append(tTabs,cTabs);
+  if (genreOpt && genreOpt.options && genreOpt.options.length){
+    const sel = el("select",{}, el("option",{value:"",text:"All genres"}), genreOpt.options.map(g => el("option",{value:g,text:g,selected:g===r.genre?"selected":null})));
+    sel.addEventListener("change", () => go("discover",{type,addon:cur.a.manifest.id,cat:cur.c.id,genre:sel.value||undefined}));
+    main.append(el("div",{style:{marginBottom:"14px"}}, sel));
+  }
+  const grid = el("div",{class:"grid"}); main.append(grid);
+  const more = el("button",{class:"btn ghost",style:{margin:"20px auto",display:"block"},text:"Load more"}); main.append(more);
+  let skip = 0; const seen = new Set();
+  async function load(){
+    more.disabled = true; more.textContent = "Loading…";
+    const parts = []; if (r.genre) parts.push("genre="+encodeURIComponent(r.genre)); if (skip) parts.push("skip="+skip);
+    try{
+      const res = await addonReq(cur.a,"catalog",type,cur.c.id,parts.join("&")||null);
+      const ms = (res.metas||[]).filter(m=>!seen.has(m.id)); ms.forEach(m=>{seen.add(m.id); grid.append(card(m,type));});
+      skip += (res.metas||[]).length;
+      more.style.display = ms.length ? "block" : "none";
+    }catch(e){ toast("Couldn't load: "+e.message); }
+    more.disabled = false; more.textContent = "Load more";
+  }
+  more.addEventListener("click", load); load();
+}
+
+/* ---------------- search ---------------- */
+function renderSearch(r){
+  main.append(topBar(r.q), el("h1",{text:`Results for “${r.q}”`}));
+  const searchable = addons.flatMap(a => (a.manifest.catalogs||[]).filter(c => (c.extra||[]).some(x=>x.name==="search") || (c.extraSupported||[]).includes("search")).map(c=>({a,c})));
+  if (!searchable.length){ main.append(el("p",{class:"muted",text:"None of your addons support search."})); return; }
+  for (const {a,c} of searchable){
+    const row = el("div",{class:"row"}, el("span",{class:"spin"}));
+    main.append(el("h2",{}, c.type==="series"?"Series":c.type==="movie"?"Movies":(c.name||c.type), el("small",{text:a.manifest.name})), row);
+    addonReq(a,"catalog",c.type,c.id,"search="+encodeURIComponent(r.q)).then(res => {
+      row.innerHTML="";
+      (res.metas||[]).forEach(m=>row.append(card(m,c.type)));
+      if (!row.children.length) row.append(el("span",{class:"muted",text:"Nothing found"}));
+    }).catch(e=>{ row.innerHTML=""; row.append(el("span",{class:"muted",text:"Search failed: "+e.message})); });
+  }
+}
+
+/* ---------------- library ---------------- */
+function fmtBytes(n){ return n > 1e9 ? (n/1e9).toFixed(1)+" GB" : (n/1e6).toFixed(0)+" MB"; }
+async function renderDownloads(){
+  if (!(window.taeflix && window.taeflix.downloads)) return;
+  const box = el("div",{}); main.append(el("h2",{text:"Downloads"}), box);
+  const draw = list => {
+    if (!list.length) return box.replaceChildren(el("p",{class:"muted",text:"Nothing downloaded. Press ⬇ next to any stream to save it for offline viewing (great for flights)."}));
+    box.replaceChildren(...list.map(d => {
+      const pct = d.total ? Math.round(d.received/d.total*100) : 0;
+      const done = d.state === "completed" && d.exists !== false;
+      return el("div",{class:"addon"},
+        safeUrl(d.meta && d.meta.poster) ? el("img",{src:safeUrl(d.meta.poster),alt:"",style:{width:"40px",height:"60px",objectFit:"cover",borderRadius:"6px"}}) : null,
+        el("div",{style:{flex:1,minWidth:0}}, el("div",{class:"nm",text:d.name}),
+          el("div",{class:"ds",text: done ? `Ready · ${fmtBytes(d.total||d.received)}` : d.state === "progressing" || d.state === "starting" ? `Downloading ${pct}% · ${fmtBytes(d.received)}${d.total?" of "+fmtBytes(d.total):""}` : d.state === "cancelled" ? "Cancelled" : "Stopped (link may have expired)"}),
+          (!done && d.total) ? el("div",{class:"dlbar"}, el("i",{style:{width:pct+"%"}})) : null),
+        done ? el("button",{class:"btn sm",text:"▶ Play",onclick:()=>openPlayer({url:`http://127.0.0.1:${enginePort}/local?f=${encodeURIComponent(d.file)}`, title:d.name, meta:d.meta||{id:d.id,name:d.name}, videoId:(d.meta&&d.meta.videoId)||d.id, type:(d.meta&&d.meta.type)||"movie"})}) : null,
+        done ? el("button",{class:"btn ghost sm",text:"Show in Finder",onclick:()=>window.taeflix.downloads.reveal(d.id)}) : null,
+        (d.state === "progressing" || d.state === "starting") ? el("button",{class:"btn ghost sm",text:"Cancel",onclick:()=>window.taeflix.downloads.cancel(d.id)}) : null,
+        el("button",{class:"btn danger sm",text:"Delete",onclick:async()=>{ if (!confirm("Delete this download from your Mac?")) return; await window.taeflix.downloads.remove(d.id); draw(await window.taeflix.downloads.list()); }}));
+    }));
+  };
+  draw(await window.taeflix.downloads.list());
+  if (!window._dlHooked){ window._dlHooked = true; window.taeflix.downloads.onUpdate(async () => { const b = document.querySelector("[data-dlbox]"); if (b && b.isConnected && b._draw) b._draw(await window.taeflix.downloads.list()); }); }
+  box.dataset.dlbox = "1"; box._draw = draw;
+}
+function renderLibrary(){
+  main.append(topBar(), el("h1",{text:`${curProfile().name}'s list`}));
+  const list = Object.values(library).filter(x => x.list).sort((a,b)=>(b.listAt||b.added||0)-(a.listAt||a.added||0));
+  const hist = Object.values(library).filter(x => x.progress).sort((a,b)=>b.progress.at-a.progress.at);
+  main.append(el("h2",{text:"Watchlist"}));
+  main.append(list.length ? el("div",{class:"grid"}, list.map(m=>card(m))) : el("p",{class:"muted",text:"Nothing here yet. Open a title and press “+ Watchlist”."}));
+  renderDownloads();
+  if (hist.length) main.append(el("h2",{}, "Recently watched ", el("button",{class:"btn ghost sm",text:"Clear history",onclick:()=>{ if(!confirm("Clear watch history for this profile?")) return; for (const it of Object.values(library)){ delete it.progress; if (!it.list) delete library[it.id]; } saveLib(); render(); }})), el("div",{class:"grid"}, hist.map(m=>card(m))));
+}
+
+/* ---------------- detail ---------------- */
+async function fetchMeta(type, id){
+  const order = addons.filter(a => supports(a,"meta",type,id)).sort((a,b) => (String(id).startsWith("kitsu:") ? (/kitsu/.test(b.manifest.id) - /kitsu/.test(a.manifest.id)) : 0));
+  for (const a of order){
+    try{
+      const r = await addonReq(a,"meta",type,id);
+      if (r && r.meta){
+        const m = {...r.meta};
+        // some anime metas have no season numbers: treat them as season 1 so episodes, auto-play and skip intro work
+        if (Array.isArray(m.videos) && m.videos.length && m.videos.every(v => v.season == null)) m.videos = m.videos.map(v => ({...v, season:1}));
+        return m;
+      }
+    }catch(e){}
+  }
+  return null;
+}
+async function renderDetail(r){
+  const wrap = el("div",{}); main.append(topBar(), wrap);
+  const q = quickMeta.get(r.id);
+  if (q) wrap.append(el("div",{class:"hero"}, el("div",{class:"in"}, el("div",{class:"poster"}, posterImg(q.poster, true)), el("div",{}, el("h1",{text:q.name}), el("span",{class:"spin"})))));
+  else wrap.append(el("span",{class:"spin"}), " Loading…");
+  const meta = await fetchMeta(r.type, r.id) || {id:r.id, type:r.type, name:(q&&q.name)||r.id, poster:q&&q.poster};
+  if (route !== r) return;
+  wrap.innerHTML = "";
+  const onList = () => !!(library[meta.id] && library[meta.id].list);
+  const libBtn = el("button",{class:"btn ghost",text:onList()?"✓ On watchlist":"+ Watchlist",onclick:()=>{
+    const it = library[meta.id] || {id:meta.id,type:r.type,name:meta.name,poster:meta.poster,added:Date.now()};
+    it.list = !it.list; it.listAt = Date.now(); it.poster = it.poster || meta.poster;
+    if (!it.list && !it.progress) delete library[meta.id]; else library[meta.id] = it;
+    saveLib(); libBtn.textContent = onList() ? "✓ On watchlist" : "+ Watchlist";
+  }});
+  const poster = el("div",{class:"poster"}, posterImg(meta.poster, true));
+  const chips = el("div",{class:"chips"}, [meta.releaseInfo||meta.year, meta.runtime, meta.imdbRating && ("IMDb "+meta.imdbRating), ...(meta.genres||meta.genre||[])].filter(Boolean).map(x=>el("span",{class:"chip",text:x})));
+  const logo = safeUrl(meta.logo) ? el("img",{src:safeUrl(meta.logo),alt:meta.name,style:{maxWidth:"340px",maxHeight:"110px",display:"block",marginBottom:"8px"},onerror:function(){this.replaceWith(el("h1",{text:meta.name}));}}) : el("h1",{text:meta.name});
+  const people = [meta.director&&meta.director.length&&("Director: "+[].concat(meta.director).join(", ")), meta.cast&&meta.cast.length&&("Cast: "+meta.cast.slice(0,6).join(", "))].filter(Boolean);
+  const hero = el("div",{class:"hero",style:{backgroundImage:bgImg(meta.background||meta.poster)}},
+    el("div",{class:"in"}, poster, el("div",{}, logo, chips, el("p",{class:"desc",text:meta.description||""}), people.map(p=>el("div",{class:"muted",style:{fontSize:"13px"},text:p})),
+      el("div",{style:{display:"flex",gap:"10px",marginTop:"14px"}}, libBtn,
+        trailerId(meta) ? el("a",{class:"btn ghost",style:{textDecoration:"none"},href:"https://www.youtube.com/watch?v="+encodeURIComponent(trailerId(meta)),target:"_blank",rel:"noopener",title:"Opens on YouTube",text:"▶ Trailer"}) : null))));
+  wrap.append(hero);
+  // Rotten Tomatoes / Metacritic / IMDb via OMDb (optional key)
+  if (omdbKey() && /^tt\d+$/.test(meta.id)) omdbRatings(meta.id).then(rs => { if (rs && rs.length) chips.prepend(...rs.map(x => el("span",{class:"chip rating",title:x.Source,text:ratingLabel(x)}))); }).catch(()=>{});
+  const streamsBox = el("div",{class:"panel"});
+  const videos = (meta.videos||[]).filter(v=>v.id);
+  if (r.type === "movie" || !videos.length){
+    wrap.append(el("h2",{text:"Streams"}), streamsBox);
+    loadStreams(streamsBox, r.type, r.type==="movie"?meta.id:(videos[0]&&videos[0].id)||meta.id, meta, null);
+  } else {
+    const seasons = [...new Set(videos.map(v=>v.season??0))].sort((a,b)=>(a===0)-(b===0)||a-b);
+    const lastVid = library[meta.id] && library[meta.id].progress && library[meta.id].progress.videoId;
+    const lastV = videos.find(v=>v.id===lastVid);
+    let season = r.season ?? (lastV ? (lastV.season??0) : seasons.find(s=>s>0) ?? seasons[0]);
+    const sel = el("select",{}, seasons.map(s=>el("option",{value:s,text:s===0?"Specials":"Season "+s,selected:s==season?"selected":null})));
+    const list = el("div",{class:"eps"});
+    const left = el("div",{class:"panel"}, sel, el("div",{style:{height:"10px"}}), list);
+    const right = el("div",{}, streamsBox);
+    wrap.append(el("div",{class:"cols",style:{marginTop:"6px"}}, left, right));
+    streamsBox.append(el("p",{class:"muted",text:"Pick an episode to see streams."}));
+    const drawEps = () => {
+      list.innerHTML = "";
+      videos.filter(v=>(v.season??0)==season).sort((a,b)=>(a.episode||a.number||0)-(b.episode||b.number||0)).forEach(v => {
+        const prog = library[meta.id]&&library[meta.id].progress;
+        const watched = !!(library[meta.id] && library[meta.id].watched && library[meta.id].watched[v.id]);
+        const hide = LS.get("spoilerFree", false) && !watched;
+        const row = el("div",{class:"ep"+(v.id===lastVid?" sel":"")+(hide?" spoil":"")},
+          safeUrl(v.thumbnail) ? el("img",{src:safeUrl(v.thumbnail),alt:"",loading:"lazy",decoding:"async"}) : el("img",{alt:""}),
+          el("div",{}, el("div",{class:"n",text:`E${v.episode??v.number??"?"}${v.released?" · "+new Date(v.released).toLocaleDateString():""}${prog&&prog.videoId===v.id?" · watching "+fmtTime(prog.t):""}${watched?" · ✓ watched":""}`}), el("div",{text: hide ? ("Episode "+(v.episode??v.number??"")) : (v.name||v.title||("Episode "+(v.episode??"")))})));
+        row.addEventListener("click", () => { list.querySelectorAll(".ep").forEach(x=>x.classList.remove("sel")); row.classList.add("sel"); loadStreams(streamsBox,"series",v.id,meta,v); });
+        list.append(row);
+      });
+    };
+    sel.addEventListener("change", () => { season = Number(sel.value); drawEps(); });
+    drawEps();
+    if (lastV) loadStreams(streamsBox,"series",lastV.id,meta,lastV);
+  }
+}
+
+function trailerId(m){ const t = (m.trailerStreams||[]).find(x => x.ytId) || null; if (t) return t.ytId; const u = (m.trailers||[]).find(x => x.source); return u ? u.source : null; }
+function omdbKey(){ return LS.get("omdbKey",""); }
+async function omdbRatings(imdb){
+  const ck = "omdb_" + imdb, c = LS.raw.get(ck, null);
+  if (c && Date.now() - c.at < 7*24*3600e3) return c.r;
+  const r = await (await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdb)}&apikey=${encodeURIComponent(omdbKey())}`)).json();
+  const rs = (r && r.Ratings) || [];
+  LS.raw.set(ck, {at:Date.now(), r:rs});
+  return rs;
+}
+function ratingLabel(x){
+  if (/Rotten/.test(x.Source)) return (parseInt(x.Value) >= 60 ? "🍅 " : "🤢 ") + x.Value;
+  if (/Metacritic/.test(x.Source)) return "Ⓜ " + x.Value.split("/")[0];
+  return "IMDb " + x.Value.split("/")[0];
+}
+
+/* ---------------- streams ---------------- */
+async function loadStreams(box, type, videoId, meta, video){
+  box.innerHTML = "";
+  const title = video ? `${meta.name} · S${video.season}E${video.episode??video.number} ${video.name||video.title||""}` : meta.name;
+  box.append(el("h2",{style:{marginTop:0}}, "Streams ", el("small",{text: video ? `S${video.season} E${video.episode??video.number}` : ""})));
+  const srcs = addons.filter(a => supports(a,"stream",type,videoId));
+  if (!srcs.length){
+    box.append(el("p",{class:"muted"},"No stream addons installed. ", el("button",{class:"btn sm",text:"Set up Torrentio / Comet",onclick:()=>go("addons")})));
+    return;
+  }
+  const tabs = el("div",{class:"tabs"}); const list = el("div",{class:"streams"});
+  const status = el("div",{class:"muted",style:{fontSize:"13px",marginBottom:"8px"}});
+  box.append(tabs,status,list);
+  const results = []; let filter = "all"; let pending = srcs.length; let cachedOnly = LS.get("cachedOnly", false);
+  const cachedBox = el("label",{class:"muted",style:{fontSize:"13px",display:"inline-flex",gap:"6px",alignItems:"center",marginLeft:"auto",cursor:"pointer"}},
+    el("input",{type:"checkbox",checked:cachedOnly?"":null,onchange:e=>{cachedOnly=e.target.checked; LS.set("cachedOnly",cachedOnly); draw();},style:{padding:0}}), "Instant (cached) only");
+  const maxQ = el("select",{class:"qsel",title:"Highest quality to show"},
+    [["0","Any quality"],["2160","4K and below"],["1080","1080p and below"],["720","720p and below"],["480","480p and below"]]
+      .map(([v,t]) => el("option",{value:v,text:t,selected:String(LS.get("maxQ",0))===v?"selected":null})));
+  const minQ = el("select",{class:"qsel",title:"Lowest quality to show"},
+    [["0","No minimum"],["720","At least 720p"],["1080","At least 1080p"],["2160","4K only"]]
+      .map(([v,t]) => el("option",{value:v,text:t,selected:String(LS.get("minQ",0))===v?"selected":null})));
+  maxQ.addEventListener("change", () => { LS.set("maxQ", +maxQ.value); draw(); });
+  minQ.addEventListener("change", () => { LS.set("minQ", +minQ.value); draw(); });
+  const qRow = el("div",{style:{display:"flex",gap:"8px",flexWrap:"wrap",margin:"0 0 10px"}}, maxQ, minQ);
+  box.insertBefore(qRow, status);
+  let drawQueued = false;
+  const queueDraw = () => { if (drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; draw(); }); };
+  const draw = () => {
+    status.textContent = pending ? `Asking ${pending} addon${pending>1?"s":""}…` : `${results.reduce((n,r)=>n+r.streams.length,0)} streams`;
+    tabs.replaceChildren();
+    tabs.append(el("button",{class:filter==="all"?"on":"",text:"All",onclick:()=>{filter="all";draw();}}));
+    results.forEach(r => tabs.append(el("button",{class:filter===r.id?"on":"",text:`${r.name} (${r.err?"!":r.streams.length})`,onclick:()=>{filter=r.id;draw();}})));
+    tabs.append(cachedBox);
+    const frag = document.createDocumentFragment();
+    const rows = [];
+    for (const r of results){
+      if (filter!=="all" && filter!==r.id) continue;
+      if (r.err){ frag.append(el("div",{class:"muted",text:`${r.name}: ${r.err}`})); continue; }
+      r.streams.forEach((s, i) => rows.push({r, s, i, info: streamInfo(s)}));
+    }
+    // cached first, then higher resolution, then each addon's own order
+    const preferInApp = !enginePort && (prefPlayer() === "builtin" || (prefPlayer() === "auto" && !extPlayers.iina && !extPlayers.vlc));
+    rows.sort((a,b) => (b.info.cached - a.info.cached) || (preferInApp ? (b.info.inApp - a.info.inApp) : 0) || (b.info.res - a.info.res) || (a.i - b.i));
+    let shown = 0, hiddenQ = 0;
+    const mx = effMaxQ(), mn = LS.get("minQ",0);
+    for (const {r, s, info: si} of rows){
+        if (cachedOnly && !si.cached) continue;
+        if ((mx && si.res > mx) || (mn && si.res && si.res < mn)) { hiddenQ++; continue; }
+        if (++shown > 150) break;
+        const playable = !!safeUrl(s.url);
+        const name = s.name || r.name;
+        const info = s.description || s.title || "";
+        const badges = el("div",{class:"chips",style:{margin:"0 0 4px"}},
+          si.cached ? el("span",{class:"chip",style:{background:"rgba(62,207,142,.18)",color:"var(--ok)"},text:"⚡ Instant"}) : el("span",{class:"chip",style:{color:"var(--warn)"},text:"Not cached"}),
+          si.label ? el("span",{class:"chip",text:si.label}) : null,
+          si.hevc ? el("span",{class:"chip",title:"May need IINA/VLC",text:"HEVC"}) : null,
+          si.dolby ? el("span",{class:"chip",style:{color:"var(--warn)"},title:"Dolby/DTS audio is silent in the built-in player. Opens in IINA/VLC.",text:"🔈 Dolby/DTS audio"}) : null,
+          si.size ? el("span",{class:"chip",text:si.size}) : null);
+        const row = el("div",{class:"stream"+(playable?"":" dis"),title:playable?"Play":"This is a raw torrent link. Add your TorBox key to the addon so it gives direct links."},
+          el("div",{class:"src",text:name}), el("div",{class:"info"}, badges, info||s.url||""));
+        if (playable) row.addEventListener("click", () => playStream({url:s.url, title, meta, videoId, type, stream:s, info:si}));
+        if (playable && window.taeflix && window.taeflix.downloads && !limits().noDownloads){
+          const dl = el("button",{class:"btn ghost sm dlbtn",title:"Download for offline (saved to Movies › TaeFlix)",text:"⬇",onclick:async e=>{ e.stopPropagation();
+            const r = await window.taeflix.downloads.start(s.url, {name:title, meta:{id:meta.id,type,name:meta.name,poster:meta.poster,videoId}});
+            toast(r && r.ok ? "Downloading. See My List › Downloads" : "Couldn't start the download"); }});
+          row.append(dl);
+        }
+        frag.append(row);
+    }
+    if (hiddenQ) frag.append(el("div",{class:"muted",style:{fontSize:"12px",padding:"4px 2px"},text:`${hiddenQ} stream${hiddenQ>1?"s":""} hidden by your quality filter.`}));
+    if (!shown && rows.length && cachedOnly) frag.append(el("div",{class:"muted",text:"No instant streams. Untick “Instant (cached) only” to see all."}));
+    list.replaceChildren(frag);
+  };
+  draw();
+  await Promise.all(srcs.map(async a => {
+    const entry = {id:a.manifest.id, name:a.manifest.name, streams:[]};
+    try{ const res = await addonReq(a,"stream",type,videoId,null); entry.streams = res.streams||[]; }
+    catch(e){ entry.err = e.name==="AbortError" ? "timed out" : e.message; }
+    results.push(entry); pending--; queueDraw();
+  }));
+}
+
+async function fetchBestStream(type, videoId, prev){
+  const srcs = addons.filter(a => supports(a,"stream",type,videoId));
+  const lists = await Promise.all(srcs.map(a => addonReq(a,"stream",type,videoId,null).then(r => (r.streams||[]).map((s,i) => ({s, i, src:a.manifest.id, info:streamInfo(s)}))).catch(()=>[])));
+  const mx = effMaxQ(), mn = LS.get("minQ",0);
+  const want = prev && prev.res ? prev.res : 1080;
+  const cand = lists.flat().filter(x => safeUrl(x.s.url) && !((mx && x.info.res > mx) || (mn && x.info.res && x.info.res < mn)));
+  cand.sort((a,b) => (b.info.cached - a.info.cached) || (Math.abs(a.info.res - want) - Math.abs(b.info.res - want)) || (a.i - b.i));
+  return cand[0] || null;
+}
+
+let statsBuf = null, statsTimer = null;
+function addWatchTime(meta, type, sec){
+  statsBuf = statsBuf || LS.get("stats", {days:{}, titles:{}});
+  const day = new Date().toISOString().slice(0,10);
+  statsBuf.days[day] = (statsBuf.days[day]||0) + sec;
+  const tt = statsBuf.titles[meta.id] = statsBuf.titles[meta.id] || {name:meta.name, type, poster:meta.poster, genres:(meta.genres||meta.genre||[]).slice(0,4), sec:0};
+  tt.sec += sec;
+  clearTimeout(statsTimer); statsTimer = setTimeout(() => { LS.set("stats", statsBuf); statsBuf = null; }, 4000);
+}
+
+function streamInfo(s){
+  const txt = `${s.name||""} ${s.title||""} ${s.description||""} ${(s.behaviorHints&&s.behaviorHints.filename)||""}`;
+  const cached = /\[(TB|RD|AD|PM|DL|OC)\+\]|⚡|\binstant\b|\bcached\b/i.test(txt) && !/\[(TB|RD|AD|PM|DL|OC) download\]/i.test(txt) ? 1 : 0;
+  const res = /2160p|\b4k\b|uhd/i.test(txt) ? 2160 : /1440p/i.test(txt) ? 1440 : /1080p/i.test(txt) ? 1080 : /720p/i.test(txt) ? 720 : /480p/i.test(txt) ? 480 : 0;
+  const label = res ? (res===2160 ? "4K" : res+"p") : "";
+  const hevc = /hevc|x265|h\.?265/i.test(txt);
+  // Dolby Digital / DD+ / TrueHD / DTS audio can't be decoded by Chromium: plays silent in the built-in player
+  const dolby = /\bDDP?\s?[257]\.?[01]|\bDD\+|\bDDP\b|E-?AC-?3|\bAC-?3\b|\bEC-?3\b|\bDTS|TrueHD|Atmos|Dolby\s?Digital/i.test(txt);
+  const mkv = /\.mkv\b|\bmkv\b/i.test(txt);
+  const sm = txt.match(/(\d+(?:\.\d+)?)\s?(GB|MB)/i);
+  return {cached, res, label, hevc, dolby, mkv, inApp: !dolby, size: sm ? sm[1]+" "+sm[2].toUpperCase() : ""};
+}
+
+/* ---------------- subtitles ---------------- */
+const LANGS = {eng:"English",spa:"Spanish",fre:"French",fra:"French",ger:"German",deu:"German",ita:"Italian",por:"Portuguese",pob:"Portuguese (BR)",pt:"Portuguese",dut:"Dutch",nld:"Dutch",pol:"Polish",rus:"Russian",tur:"Turkish",ara:"Arabic",heb:"Hebrew",hin:"Hindi",jpn:"Japanese",kor:"Korean",chi:"Chinese",zho:"Chinese",swe:"Swedish",nor:"Norwegian",dan:"Danish",fin:"Finnish",gre:"Greek",ell:"Greek",hun:"Hungarian",cze:"Czech",ces:"Czech",rum:"Romanian",ron:"Romanian",bul:"Bulgarian",hrv:"Croatian",scc:"Serbian",srp:"Serbian",slv:"Slovenian",ukr:"Ukrainian",vie:"Vietnamese",tha:"Thai",ind:"Indonesian",may:"Malay",msa:"Malay",per:"Persian",fas:"Persian",ben:"Bengali",tam:"Tamil",tel:"Telugu",urd:"Urdu",tgl:"Tagalog",fil:"Filipino",som:"Somali",amh:"Amharic",swa:"Swahili",yor:"Yoruba"};
+const langName = c => LANGS[(c||"").toLowerCase()] || (c ? c.toUpperCase() : "Unknown");
+async function fetchSubtitleList(type, id){
+  const srcs = addons.filter(a => supports(a,"subtitles",type,id));
+  const all = await Promise.all(srcs.map(a => addonReq(a,"subtitles",type,id).then(r => (r.subtitles||[]).map(x => ({...x, src:a.manifest.name}))).catch(()=>[])));
+  return all.flat().filter(x => safeUrl(x.url));
+}
+async function fetchSubText(url){
+  const u = enginePort ? `http://127.0.0.1:${enginePort}/sub?u=${encodeURIComponent(url)}` : url;
+  const r = await fetch(u); if (!r.ok) throw new Error("HTTP "+r.status); return r.text();
+}
+function parseSubs(text){
+  const toSec = ts => { const m = ts.trim().replace(",", ".").match(/(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)/); return m ? (+(m[1]||0))*3600 + (+m[2])*60 + parseFloat(m[3]) : 0; };
+  const cues = [];
+  text.replace(/\r/g,"").split(/\n\s*\n/).forEach(block => {
+    const lines = block.split("\n"); const i = lines.findIndex(l => l.includes("-->")); if (i < 0) return;
+    const [a, b] = lines[i].split("-->");
+    const body = lines.slice(i+1).join("\n").replace(/<[^>]+>/g,"").replace(/\{\\[^}]*\}/g,"").trim();
+    if (body) cues.push({s: toSec(a), e: toSec(b.split(" ").filter(Boolean)[0]||b), text: body});
+  });
+  return cues.sort((x,y) => x.s - y.s);
+}
+
+/* ---------------- player ---------------- */
+/* default player: auto (built-in TaeFlix engine plays everything; without it, IINA/VLC for Dolby/DTS), builtin, iina, vlc */
+let extPlayers = {iina:false, vlc:false};
+let enginePort = null;
+if (window.taeflix && window.taeflix.players) window.taeflix.players().then(p => { extPlayers = p || extPlayers; }).catch(()=>{});
+if (window.taeflix && window.taeflix.engine) window.taeflix.engine().then(e => { enginePort = e && e.port; }).catch(()=>{});
+function prefPlayer(){ return LS.get("player","auto"); }
+function bestExternal(){ return extPlayers.iina ? "iina" : extPlayers.vlc ? "vlc" : null; }
+async function openExternal(player, url, meta, type){
+  if (!(window.taeflix && window.taeflix.openIn)) return false;
+  const r = await window.taeflix.openIn(player, url);
+  if (r && r.ok){
+    if (!library[meta.id]) { library[meta.id] = {id:meta.id,type,name:meta.name,poster:meta.poster,added:Date.now()}; saveLib(); }
+    toast("Playing in " + (player==="iina"?"IINA":"VLC"));
+    return true;
+  }
+  return false;
+}
+async function playStream(o){
+  if (window.taeflix && window.taeflix.players) { try{ extPlayers = await window.taeflix.players() || extPlayers; }catch(e){} }
+  const pref = prefPlayer();
+  let target = null;
+  if (pref === "iina" || pref === "vlc") target = extPlayers[pref] ? pref : bestExternal();
+  else if (pref === "auto" && !enginePort && o.info && o.info.dolby) target = bestExternal();
+  if (target && !party.code && await openExternal(target, o.url, o.meta, o.type)) return;
+  openPlayer(o);
+}
+const ICON = {
+  play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" fill="currentColor"/><text x="12" y="16.5" font-size="6.5" text-anchor="middle" fill="currentColor" font-family="sans-serif" font-weight="700">10</text></svg>',
+  fwd:'<svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z" fill="currentColor"/><text x="12" y="16.5" font-size="6.5" text-anchor="middle" fill="currentColor" font-family="sans-serif" font-weight="700">10</text></svg>',
+  vol:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg>',
+  mute:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm16.6 0L19.2 7.6 17 9.8l-2.2-2.2-1.4 1.4 2.2 2.2-2.2 2.2 1.4 1.4 2.2-2.2 2.2 2.2 1.4-1.4-2.2-2.2z" fill="currentColor"/></svg>',
+  full:'<svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg>',
+  cc:'<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v10h16V7zm2.5 3h4v1.5h-4zm6 0h5v1.5h-5zm-6 3h7v1.5h-7zm9 0h2.5v1.5H15.5z" fill="currentColor"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><path d="M19.1 12.9a7.4 7.4 0 0 0 0-1.8l2-1.5-2-3.4-2.3.9a7 7 0 0 0-1.6-.9L14.8 3h-4l-.4 2.2a7 7 0 0 0-1.6.9l-2.3-.9-2 3.4 2 1.5a7.4 7.4 0 0 0 0 1.8l-2 1.5 2 3.4 2.3-.9c.5.4 1 .7 1.6.9l.4 2.2h4l.4-2.2c.6-.2 1.1-.5 1.6-.9l2.3.9 2-3.4zM12.8 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" fill="currentColor"/></svg>',
+  pip:'<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v10h16V7zm8 5h7v4h-7z" fill="currentColor"/></svg>',
+  cast:'<svg viewBox="0 0 24 24"><path d="M2 17a4 4 0 0 1 4 4H4a2 2 0 0 0-2-2zm0-4a8 8 0 0 1 8 8H8a6 6 0 0 0-6-6zm0-4a12 12 0 0 1 12 12h-2A10 10 0 0 0 2 11zM20 3H4a2 2 0 0 0-2 2v2h2V5h16v14h-5v2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z" fill="currentColor"/></svg>',
+  audio:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z" fill="currentColor"/></svg>'
+};
+function iconBtn(name, title, onclick){ const b = el("button",{class:"pbtn",title,onclick}); b.innerHTML = ICON[name]; return b; }
+
+async function openPlayer({url, title, meta, videoId, type, info, stream}){
+  closePlayer(true);
+  const lib = library[meta.id];
+  const resumeAt = lib && lib.progress && lib.progress.videoId===videoId && lib.progress.t > 30 && (!lib.progress.d || lib.progress.t < lib.progress.d - 60) ? lib.progress.t : 0;
+  const video = el("video",{autoplay:"",playsinline:"",preload:"auto"});
+  const err = el("div",{class:"err",style:{display:"none"}});
+  const loading = el("div",{class:"ploading"}, el("span",{class:"spin big"}), el("div",{class:"muted",text:"Opening stream…"}));
+  // engine state: in engine mode the <video> plays a remuxed stream starting at `base` seconds
+  const st = {mode:"direct", base:0, duration:0, audioN:null, probe:null, dragging:false};
+  const t = () => st.mode === "engine" ? st.base + video.currentTime : video.currentTime;
+  const dur = () => st.mode === "engine" ? st.duration : (isFinite(video.duration) ? video.duration : 0);
+  const engineSrc = (ss) => `http://127.0.0.1:${enginePort}/play?u=${encodeURIComponent(url)}&ss=${ss.toFixed(2)}${st.audioN!=null?"&a="+st.audioN:""}`;
+  function seekTo(sec){
+    sec = Math.max(0, Math.min(sec, (dur()||1e9) - 1));
+    if (st.introWatch){ const from = t(); if (from < 300 && sec - from >= 30 && sec - from <= 150 && sec < 420) LS.raw.set("intro_" + meta.id, Math.round(sec)); }
+    if (st.mode === "engine"){ st.base = sec; loading.style.display = "flex"; video.src = engineSrc(sec); video.play().catch(()=>{}); if (st.onSeek) st.onSeek(); }
+    else video.currentTime = sec;
+    paint(); partyLocal();
+  }
+  // --- controls ---
+  const playBtn = iconBtn("play","Play / pause (space)",()=> video.paused ? video.play() : video.pause());
+  const back = iconBtn("back","Back 10s (←)",()=>seekTo(t()-10));
+  const fwd = iconBtn("fwd","Forward 10s (→)",()=>seekTo(t()+10));
+  const cur = el("span",{class:"ptime",text:"0:00"});
+  const total = el("span",{class:"ptime",text:"0:00"});
+  const seek = el("input",{type:"range",class:"pseek",min:"0",max:"1000",value:"0",step:"1"});
+  seek.addEventListener("input", () => { st.dragging = true; cur.textContent = fmtTime(seek.value/1000*dur()); paintSeek(); });
+  seek.addEventListener("change", () => { st.dragging = false; seekTo(seek.value/1000*dur()); });
+  const volBtn = iconBtn("vol","Mute (m)",()=>{ video.muted = !video.muted; LS.set("muted", video.muted); paintVol(); });
+  const vol = el("input",{type:"range",class:"pvol",min:"0",max:"1",step:"0.05",value:String(LS.get("volume",1))});
+  vol.addEventListener("input", () => { video.volume = +vol.value; video.muted = false; LS.set("volume", video.volume); paintVol(); });
+  video.volume = +vol.value; video.muted = LS.get("muted", false);
+  const audioSel = el("select",{class:"psel",title:"Audio track",style:{display:"none"}});
+  audioSel.addEventListener("change", () => { st.audioN = +audioSel.value; const at = t(); st.mode = "engine"; seekTo(at); });
+  // subtitles
+  const subLayer = el("div",{class:"psubs"});
+  const subSize = () => ({s:"22px",m:"30px",l:"40px"})[LS.get("subSize","m")] || "30px";
+  subLayer.style.fontSize = subSize();
+  const subStyle = () => { subLayer.dataset.color = LS.get("subColor","white"); subLayer.dataset.bg = LS.get("subBg","box"); };
+  subStyle();
+  const sub = {cues:[], offset:0, idx:0, list:[], embedded:[], embIdx:null, ctl:null};
+  const ccBtn = iconBtn("cc","Subtitles (c)",()=>{ ccMenu.style.display = ccMenu.style.display === "none" ? "block" : "none"; });
+  const ccMenu = el("div",{class:"pmenu",style:{display:"none"}});
+  function drawCcMenu(){
+    const pref = LS.get("subLang","eng");
+    const byLang = {};
+    sub.list.forEach(x => { (byLang[x.lang] = byLang[x.lang] || []).push(x); });
+    const langs = Object.keys(byLang).sort((a,b) => (langName(a)===langName(pref)?-1:0) - (langName(b)===langName(pref)?-1:0) || langName(a).localeCompare(langName(b)));
+    const item = (label, on, fn) => el("button",{class:"pmi"+(on?" on":""),text:label,onclick:fn});
+    ccMenu.replaceChildren(
+      el("div",{class:"pmh",text:"Subtitles"}),
+      item("Off", !sub.cur, () => { stopEmbedded(); sub.cues = []; sub.cur = null; subLayer.textContent = ""; LS.set("subAuto", false); drawCcMenu(); }),
+      ...(sub.embedded.length ? [el("div",{class:"pmh",text:"In the video file"}), ...sub.embedded.map(e => item(`${langName(e.lang)||"Track"} · ${e.codec.toUpperCase()}${e.title?" · "+e.title:""}`, sub.cur === "emb"+e.index, () => loadEmbedded(e, true)))] : []),
+      el("div",{class:"pmh",text:"Online"}),
+      sub.list.length ? null : el("div",{class:"muted",style:{padding:"6px 10px",fontSize:"13px"},text: sub.fetching ? "Searching…" : "None found for this title"}),
+      ...langs.flatMap(l => byLang[l].slice(0,4).map((x,i) => item(`${langName(l)}${byLang[l].length>1?" "+(i+1):""}`, sub.cur === x.id, () => loadSub(x, true)))),
+      el("div",{class:"pmh",text:"Size"}),
+      el("div",{style:{display:"flex",gap:"4px",padding:"0 6px 6px"}}, ["s","m","l"].map(z => item(z.toUpperCase(), LS.get("subSize","m")===z, () => { LS.set("subSize", z); subLayer.style.fontSize = subSize(); drawCcMenu(); }))),
+      el("div",{class:"pmh",text:"Colour"}),
+      el("div",{style:{display:"flex",gap:"4px",padding:"0 6px 6px"}}, [["white","White"],["yellow","Yellow"],["cyan","Cyan"]].map(([v,n]) => item(n, LS.get("subColor","white")===v, () => { LS.set("subColor", v); subStyle(); drawCcMenu(); }))),
+      el("div",{class:"pmh",text:"Background"}),
+      el("div",{style:{display:"flex",gap:"4px",padding:"0 6px 6px"}}, [["box","Box"],["outline","Outline"],["none","None"]].map(([v,n]) => item(n, LS.get("subBg","box")===v, () => { LS.set("subBg", v); subStyle(); drawCcMenu(); }))),
+      el("div",{class:"pmh",text:"Timing"}),
+      el("div",{style:{display:"flex",gap:"4px",padding:"0 6px 8px",alignItems:"center"}},
+        item("−0.5s", false, () => { sub.offset -= .5; drawCcMenu(); }), el("span",{class:"muted",style:{fontSize:"12px",minWidth:"44px",textAlign:"center"},text:(sub.offset>0?"+":"")+sub.offset.toFixed(1)+"s"}), item("+0.5s", false, () => { sub.offset += .5; drawCcMenu(); })));
+  }
+  function stopEmbedded(){ if (sub.ctl) sub.ctl.abort(); sub.ctl = null; sub.embIdx = null; }
+  async function loadEmbedded(e, manual){
+    stopEmbedded();
+    sub.cur = "emb" + e.index; sub.embIdx = e.index; sub.cues = []; drawCcMenu();
+    if (manual){ LS.set("subLang", e.lang || LS.get("subLang","eng")); LS.set("subAuto", true); }
+    const base = st.mode === "engine" ? st.base : Math.max(0, t() - 1);
+    const ctl = new AbortController(); sub.ctl = ctl;
+    try{
+      const r = await fetch(`http://127.0.0.1:${enginePort}/esub?u=${encodeURIComponent(url)}&i=${e.index}&ss=${base.toFixed(2)}`, {signal: ctl.signal});
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+      for (;;){
+        const {done, value} = await rd.read(); if (done) break;
+        buf += dec.decode(value, {stream:true}).replace(/\r/g,"");
+        const cut = buf.lastIndexOf("\n\n"); if (cut < 0) continue;
+        const ready = buf.slice(0, cut); buf = buf.slice(cut + 2);
+        if (sub.ctl !== ctl) return;
+        for (const c of parseSubs(ready)) sub.cues.push({s: c.s + base, e: c.e + base, text: c.text});
+      }
+      if (buf.trim()) for (const c of parseSubs(buf)) sub.cues.push({s: c.s + base, e: c.e + base, text: c.text});
+    }catch(err){ if (err.name !== "AbortError") toast("Couldn't read subtitles from the file"); }
+  }
+  st.onSeek = () => { if (sub.embIdx != null){ const e = sub.embedded.find(x => x.index === sub.embIdx); if (e) loadEmbedded(e, false); } };
+  async function loadSub(x, manual){
+    stopEmbedded();
+    sub.cur = x.id; sub.loading = true; drawCcMenu();
+    try{ sub.cues = parseSubs(await fetchSubText(x.url)); sub.idx = 0; if (manual){ LS.set("subLang", x.lang); LS.set("subAuto", true); } if (!sub.cues.length) toast("That subtitle file was empty. Try another."); }
+    catch(e){ toast("Couldn't load subtitles: " + e.message); sub.cues = []; }
+    sub.loading = false; drawCcMenu();
+  }
+  function paintSubs(){
+    if (!sub.cues.length) { if (subLayer.textContent) subLayer.textContent = ""; return; }
+    const now = t() - sub.offset;
+    const c = sub.cues.find(c => now >= c.s && now <= c.e);   // cues are few thousand at most
+    const txt = c ? c.text : "";
+    if (subLayer.dataset.t !== txt){ subLayer.dataset.t = txt; subLayer.replaceChildren(...txt.split("\n").map(l => el("span",{text:l}))); }
+  }
+  let subRaf = 0;
+  const subLoop = () => { paintSubs(); subRaf = requestAnimationFrame(subLoop); };
+  video.addEventListener("play", () => { cancelAnimationFrame(subRaf); subRaf = requestAnimationFrame(subLoop); });
+  video.addEventListener("pause", () => { cancelAnimationFrame(subRaf); paintSubs(); });
+  video.addEventListener("seeked", paintSubs);
+  sub.fetching = true; drawCcMenu();
+  fetchSubtitleList(type, videoId).then(list => {
+    sub.list = list; sub.fetching = false; drawCcMenu();
+    if (LS.get("subAuto", false) && !sub.cur){ const pref = LS.get("subLang","eng"); const m = list.find(x => langName(x.lang) === langName(pref)); if (m) loadSub(m, false); }
+  });
+  // ---- playback menu: speed, sleep timer, auto-play ----
+  const isEpisode = type === "series" && meta.videos && meta.videos.length;
+  const eps = isEpisode ? meta.videos.filter(v => v.id && (v.season||0) > 0).sort((a,b)=>(a.season-b.season)||((a.episode||a.number||0)-(b.episode||b.number||0))) : [];
+  const epIdx = eps.findIndex(v => v.id === videoId);
+  const nextEp = epIdx >= 0 ? eps[epIdx+1] : null;
+  const sleep = {until:0, endOfEp:false, timer:null};
+  const gearBtn = iconBtn("gear","Playback settings",()=>{ ccMenu.style.display="none"; gearMenu.style.display = gearMenu.style.display === "none" ? "block" : "none"; drawGear(); });
+  const gearMenu = el("div",{class:"pmenu",style:{display:"none"}});
+  function setSleep(min, endOfEp){
+    clearTimeout(sleep.timer); sleep.until = 0; sleep.endOfEp = !!endOfEp;
+    if (min){ sleep.until = Date.now() + min*60e3; sleep.timer = setTimeout(() => { video.pause(); save(true); toast("Sleep timer: paused. Goodnight!"); sleep.until = 0; }, min*60e3); toast(`Sleep timer: ${min} min`); }
+    else if (endOfEp) toast("Sleep timer: stop after this episode");
+    drawGear();
+  }
+  function drawGear(){
+    const item = (label, on, fn) => el("button",{class:"pmi"+(on?" on":""),text:label,onclick:fn});
+    const left = sleep.until ? Math.max(0, Math.round((sleep.until-Date.now())/60e3)) + " min left" : sleep.endOfEp ? "end of episode" : "off";
+    gearMenu.replaceChildren(
+      el("div",{class:"pmh",text:"Speed"}),
+      el("div",{style:{display:"flex",flexWrap:"wrap",gap:"4px",padding:"0 6px 6px"}}, [0.5,0.75,1,1.25,1.5,2].map(r => item(r+"×", video.playbackRate===r, () => { video.playbackRate = r; drawGear(); }))),
+      el("div",{class:"pmh",text:"Sleep timer · "+left}),
+      el("div",{style:{display:"flex",flexWrap:"wrap",gap:"4px",padding:"0 6px 6px"}},
+        item("Off", !sleep.until && !sleep.endOfEp, () => setSleep(0)), item("15m", false, () => setSleep(15)), item("30m", false, () => setSleep(30)), item("60m", false, () => setSleep(60)),
+        isEpisode ? item("End of ep", sleep.endOfEp, () => setSleep(0, true)) : null),
+      isEpisode ? el("div",{class:"pmh",text:"Episodes"}) : null,
+      isEpisode ? item((LS.get("autoplay", true) ? "✓ " : "") + "Auto-play next episode", false, () => { LS.set("autoplay", !LS.get("autoplay", true)); drawGear(); }) : null);
+  }
+  const pipBtn = document.pictureInPictureEnabled ? iconBtn("pip","Picture in picture (p)",async()=>{ try{ if (document.pictureInPictureElement) await document.exitPictureInPicture(); else await video.requestPictureInPicture(); }catch(e){ toast("Picture in picture isn't available for this stream"); } }) : null;
+  const partyBtn = el("button",{class:"pbtn",title:"Watch party",text:"👥",style:{fontSize:"17px"},onclick:()=>partyDialog()});
+  const castBtn = (window.taeflix && window.taeflix.cast) ? iconBtn("cast","AirPlay / Chromecast",()=>openCastMenu()) : null;
+  function openCastMenu(){ castMenu.style.display = castMenu.style.display === "none" ? "block" : "none"; if (castMenu.style.display === "block") drawCast(); }
+  const castMenu = el("div",{class:"pmenu",style:{display:"none"}});
+  async function drawCast(){
+    castMenu.replaceChildren(el("div",{class:"pmh",text:"Play on"}), el("div",{class:"muted",style:{padding:"6px 10px",fontSize:"13px"},text:"Looking for TVs…"}));
+    const devs = await window.taeflix.cast.list();
+    castMenu.replaceChildren(el("div",{class:"pmh",text:"Play on"}),
+      ...(devs.length ? devs.map(d => el("button",{class:"pmi",text:(d.kind==="airplay"?"AirPlay · ":"Chromecast · ")+d.name,onclick:async()=>{
+          castMenu.style.display="none"; toast("Sending to "+d.name+"…");
+          const r = await window.taeflix.cast.play(d.id, url, t(), title);
+          if (r && r.ok){ video.pause(); toast("Playing on "+d.name); } else toast("Couldn't play on "+d.name+(r&&r.error?": "+r.error:""), 5000);
+        }})) : [el("div",{class:"muted",style:{padding:"6px 10px",fontSize:"13px"},text:"No Chromecast or AirPlay TV found on your Wi-Fi."})]),
+      el("div",{class:"muted",style:{padding:"6px 10px",fontSize:"12px"},text:"Tip: AirPlay also works by mirroring your Mac from Control Centre."}));
+  }
+  // ---- skip intro (learns each show's intro length) ----
+  const introKey = "intro_" + meta.id;
+  const skipBtn = el("button",{class:"btn sm pskip",text:"Skip intro",style:{display:"none"},onclick:()=>{ const to = LS.raw.get(introKey, 0) || (t() + 85); seekTo(to); skipBtn.style.display = "none"; }});
+  const introWatch = isEpisode ? {from:0} : null; st.introWatch = introWatch;
+  // ---- next episode card ----
+  const nextCard = el("div",{class:"pnext",style:{display:"none"}});
+  let nextTimer = null, nextShown = false;
+  async function goNext(){
+    clearInterval(nextTimer); nextCard.replaceChildren(el("span",{class:"spin"}), " Finding a stream for the next episode…");
+    const best = await fetchBestStream(type, nextEp.id, info);
+    if (!best){ nextCard.replaceChildren(el("b",{text:"No stream found for the next episode."})); return; }
+    const ttl = `${meta.name} · S${nextEp.season}E${nextEp.episode??nextEp.number} ${nextEp.name||nextEp.title||""}`;
+    openPlayer({url:best.s.url, title:ttl, meta, videoId:nextEp.id, type, stream:best.s, info:best.info});
+  }
+  function showNext(){
+    if (nextShown || !nextEp) return; nextShown = true;
+    if (sleep.endOfEp) return;
+    let n = 10; const auto = LS.get("autoplay", true);
+    const lbl = el("div",{}, el("div",{class:"muted",style:{fontSize:"12px"},text:"Up next"}), el("b",{text:`S${nextEp.season}E${nextEp.episode??nextEp.number} · ${nextEp.name||nextEp.title||"Next episode"}`}));
+    const play = el("button",{class:"btn sm",text: auto ? `Play in ${n}s` : "Play next",onclick:goNext});
+    const cancel = el("button",{class:"btn ghost sm",text:"Cancel",onclick:()=>{ clearInterval(nextTimer); nextCard.style.display="none"; }});
+    nextCard.replaceChildren(safeUrl(nextEp.thumbnail) ? el("img",{src:safeUrl(nextEp.thumbnail),alt:""}) : null, lbl, el("div",{style:{display:"flex",gap:"6px"}}, play, cancel));
+    nextCard.style.display = "flex";
+    if (auto) nextTimer = setInterval(() => { n--; play.textContent = `Play in ${n}s`; if (n <= 0) goNext(); }, 1000);
+  }
+  video.addEventListener("ended", () => { if (sleep.endOfEp){ toast("Sleep timer: stopped after this episode"); return; } if (nextEp){ showNext(); if (LS.get("autoplay", true) && !nextTimer) goNext(); } });
+  const fullBtn = iconBtn("full","Full screen (f)",()=> document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen());
+  const engineTag = el("span",{class:"chip",style:{display:"none"},title:"Played through TaeFlix's engine: Dolby/DTS audio converted on this Mac"});
+  const copy = el("button",{class:"btn ghost sm",text:"Copy link",onclick:async()=>{ try{ await navigator.clipboard.writeText(url); toast("Link copied"); }catch(e){ ask("Copy this link", {value:url}); } }});
+  const ext = (p, label) => el("button",{class:"btn ghost sm",text:label,onclick:async()=>{ if (await openExternal(p,url,meta,type)) { save(true); closePlayer(); } else toast(label.replace("Open in ","")+" isn't installed", 4000); }});
+  const top = el("div",{class:"ptop"},
+    el("button",{class:"btn sm ghost",text:"← Back",onclick:()=>closePlayer()}),
+    el("div",{class:"ttl",text:title}), engineTag,
+    window.taeflix ? [ext("iina","Open in IINA"), ext("vlc","Open in VLC")] : [
+      el("a",{class:"btn ghost sm",style:{textDecoration:"none"},href:"iina://weblink?url="+encodeURIComponent(url),text:"Open in IINA"}),
+      el("a",{class:"btn ghost sm",style:{textDecoration:"none"},href:"vlc://"+url,text:"Open in VLC"})], copy);
+  const bottom = el("div",{class:"pbottom"},
+    el("div",{class:"pseekrow"}, cur, seek, total),
+    el("div",{class:"pctl"}, playBtn, back, fwd, el("div",{style:{flex:1}}), audioSel, ccBtn, gearBtn, partyBtn, castBtn, pipBtn, volBtn, vol, fullBtn), ccMenu, gearMenu, castMenu);
+  const box = el("div",{class:"player"}, video, subLayer, loading, top, bottom, err, skipBtn, nextCard);
+  if (window.taeflix) top.style.paddingLeft = "84px";
+  document.body.append(box);
+  function paintSeek(){ const p = seek.value/10; seek.style.background = `linear-gradient(90deg,var(--accent) ${p}%,rgba(255,255,255,.25) ${p}%)`; }
+  function paint(){
+    const d = dur();
+    if (!st.dragging){ cur.textContent = fmtTime(t()); seek.value = d ? Math.round(t()/d*1000) : 0; paintSeek(); }
+    total.textContent = d ? fmtTime(d) : "–:––";
+    playBtn.innerHTML = video.paused ? ICON.play : ICON.pause;
+  }
+  function paintVol(){ volBtn.innerHTML = (video.muted || video.volume === 0) ? ICON.mute : ICON.vol; }
+  paintVol();
+  // auto-hide controls
+  let hideT = null;
+  const poke = () => { box.classList.remove("idle"); clearTimeout(hideT); hideT = setTimeout(() => { if (!video.paused) box.classList.add("idle"); }, 2800); };
+  box.addEventListener("mousemove", poke); box.addEventListener("click", poke); poke();
+  video.addEventListener("click", () => video.paused ? video.play() : video.pause());
+  video.addEventListener("dblclick", () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen());
+  // progress
+  let lastSave = 0;
+  const save = (force) => {
+    const d = dur(); if (!d) return;
+    const now = Date.now(); if (!force && now - lastSave < 5000) return; lastSave = now;
+    const item = library[meta.id] || {id:meta.id,type,name:meta.name,poster:meta.poster,added:now};
+    item.progress = {videoId, t:t(), d, at:now};
+    if (t()/d > 0.9){ item.watched = item.watched || {}; item.watched[videoId] = now; }
+    if (meta.genres && !item.genres) item.genres = (meta.genres||[]).slice(0,4);
+    library[meta.id] = item; saveLib();
+  };
+  let lastT = null;
+  video.addEventListener("timeupdate", () => {
+    paint(); save(false);
+    // watch-time stats for Year in review
+    const nowT = t();
+    if (lastT != null && !video.paused){ const dlt = nowT - lastT; if (dlt > 0 && dlt < 3) addWatchTime(meta, type, dlt); }
+    lastT = nowT;
+    const now = t(), d = dur();
+    if (introWatch){
+      const learned = LS.raw.get(introKey, 0);
+      const show = now > 15 && now < (learned ? learned - 2 : 240) && (!learned || learned < 400);
+      skipBtn.style.display = show ? "" : "none";
+    }
+    if (nextEp && d && d - now < 35 && d - now > 0) showNext();
+  });
+  video.addEventListener("play", () => { paint(); poke(); });
+  video.addEventListener("pause", () => { paint(); save(true); box.classList.remove("idle"); });
+  video.addEventListener("playing", () => { loading.style.display = "none"; });
+  video.addEventListener("waiting", () => { loading.style.display = "flex"; });
+  video.addEventListener("loadedmetadata", () => { paint(); if (st.mode === "direct" && resumeAt) { video.currentTime = resumeAt; toast("Resuming at "+fmtTime(resumeAt)); } });
+  const fail = (msg) => {
+    loading.style.display = "none";
+    err.style.display = "block"; err.replaceChildren(el("b",{text:"This stream won't play here."}), el("p",{text:msg}));
+  };
+  video.addEventListener("error", () => {
+    if (!player || player.video !== video || !video.getAttribute("src")) return;
+    if (st.mode === "direct" && enginePort){ startEngine(t()); return; }   // fall back to the engine
+    fail(enginePort ? "The file may be broken or the link expired. Try another stream." : "Your browser can't play this format (often MKV, HEVC or Dolby/DTS audio). Try another stream, or open it in IINA or VLC.");
+  });
+  function startEngine(at){
+    st.mode = "engine"; engineTag.style.display = ""; engineTag.textContent = "⚙ TaeFlix engine";
+    st.base = at; video.src = engineSrc(at); video.play().catch(()=>{});
+  }
+  player = {box, video, save, toggleCc: () => ccBtn.click(), pip: () => pipBtn && pipBtn.click(), stopSubs: () => { cancelAnimationFrame(subRaf); stopEmbedded(); clearTimeout(sleep.timer); clearInterval(nextTimer); if (document.pictureInPictureElement) document.exitPictureInPicture().catch(()=>{}); }, kill: () => { if (st.mode === "engine" && window.taeflix && window.taeflix.engineStop) window.taeflix.engineStop(); }};
+  document.addEventListener("keydown", playerKeys);
+  player.seekBy = (s) => seekTo(t() + s);
+  Object.assign(player, {seekTo, t, engine: () => st.mode === "engine", meta, videoId, type, title, info, stream, url});
+  video.addEventListener("play", partyLocal); video.addEventListener("pause", partyLocal); video.addEventListener("ratechange", partyLocal);
+  partyPlayerOpened();
+
+  // ----- decide how to play -----
+  if (enginePort){
+    try{
+      const pr = await (await fetch(`http://127.0.0.1:${enginePort}/probe?u=${encodeURIComponent(url)}`)).json();
+      if (!player || player.video !== video) return;
+      st.probe = pr;
+      if (!pr.ok) return fail("Couldn't open the file: " + (pr.error || "unknown error") + ". The link may have expired. Try another stream.");
+      st.duration = pr.duration || 0;
+      if (pr.audio && pr.audio.length > 1){
+        audioSel.replaceChildren(...pr.audio.map(a => el("option",{value:a.n,text:[a.lang && a.lang.toUpperCase(), a.codec.toUpperCase(), a.channels].filter(Boolean).join(" · "),selected:(a.n===(pr.plan&&pr.plan.defaultAudio))?"selected":null})));
+        audioSel.style.display = "";
+      }
+      st.audioN = pr.plan ? pr.plan.defaultAudio : null;
+      // text subtitles inside the file (fansub ASS/SRT): offered in the CC menu, auto-on for anime or if you keep subtitles on
+      sub.embedded = (pr.subs||[]).filter(x => /^(subrip|srt|ass|ssa|mov_text|webvtt|text)$/.test(x.codec));
+      drawCcMenu();
+      if (sub.embedded.length && (String(meta.id).startsWith("kitsu:") || LS.get("subAuto", false))){
+        const pref = langName(LS.get("subLang","eng"));
+        const pick = sub.embedded.find(x => langName(x.lang) === pref) || (String(meta.id).startsWith("kitsu:") ? sub.embedded[0] : null);
+        if (pick) setTimeout(() => loadEmbedded(pick, false), 300);
+      }
+      if (pr.plan && pr.plan.direct){ st.mode = "direct"; video.src = url; }
+      else startEngine(resumeAt || 0);
+      if (resumeAt && st.mode === "engine") toast("Resuming at "+fmtTime(resumeAt));
+    }catch(e){ if (player && player.video === video) { st.mode = "direct"; video.src = url; } }
+  } else {
+    video.src = url;
+    // no engine (plain browser): warn about Dolby/DTS and detect silent playback
+    const noAudio = () => fail("No sound? This file's audio is Dolby or DTS, which browsers can't decode. Open it in IINA or VLC, or pick a stream without the 🔈 tag.");
+    if (info && info.dolby) setTimeout(() => { if (player && player.video === video) { noAudio(); err.append(el("button",{class:"btn ghost sm",text:"Dismiss",onclick:()=>err.style.display="none"})); } }, 800);
+    const audioCheck = setInterval(() => {
+      if (!player || player.video !== video) return clearInterval(audioCheck);
+      if (video.currentTime - (resumeAt||0) > 4 && !video.paused){ clearInterval(audioCheck); if (video.webkitAudioDecodedByteCount === 0) noAudio(); }
+    }, 1000);
+  }
+  paint();
+}
+function playerKeys(e){
+  if (!player) return;
+  if (e.target && (e.target.tagName === "INPUT" && e.target.type !== "range" || e.target.tagName === "SELECT")) return;
+  const v = player.video;
+  if (e.key === "Escape" && !document.fullscreenElement) closePlayer();
+  else if (e.key === " " || e.key === "k"){ e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  else if (e.key === "ArrowRight"){ e.preventDefault(); player.seekBy(10); }
+  else if (e.key === "ArrowLeft"){ e.preventDefault(); player.seekBy(-10); }
+  else if (e.key === "ArrowUp"){ e.preventDefault(); v.volume = Math.min(1, v.volume + .1); }
+  else if (e.key === "ArrowDown"){ e.preventDefault(); v.volume = Math.max(0, v.volume - .1); }
+  else if (e.key === "m") v.muted = !v.muted;
+  else if (e.key === "c") player.toggleCc();
+  else if (e.key === "p") player.pip();
+  else if (e.key === ">" ) { v.playbackRate = Math.min(2, v.playbackRate + .25); toast(v.playbackRate+"×"); }
+  else if (e.key === "<" ) { v.playbackRate = Math.max(.5, v.playbackRate - .25); toast(v.playbackRate+"×"); }
+  else if (e.key === "f") (document.fullscreenElement ? document.exitFullscreen() : player.box.requestFullscreen());
+}
+function closePlayer(noRender){
+  if (!player) return;
+  player.save(true); player.stopSubs(); player.video.pause(); player.video.removeAttribute("src"); player.video.load(); player.kill();
+  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  player.box.remove(); player = null; document.removeEventListener("keydown", playerKeys);
+  if (!noRender && (route.name==="home"||route.name==="detail")) render();
+}
+
+/* ---------------- addons page ---------------- */
+function renderAddons(){
+  main.append(el("h1",{text:"Addons"}));
+
+
+  // TorBox quick setup
+  const key = el("input",{type:"password",placeholder:"Paste your TorBox API key",autocomplete:"off"});
+  const tq = el("select",{},
+    el("option",{value:"",text:"Torrentio: all qualities"}),
+    el("option",{value:"qualityfilter=scr,cam,unknown",text:"Torrentio: hide CAM / screener"}),
+    el("option",{value:"qualityfilter=4k,scr,cam,unknown",text:"Torrentio: hide 4K + CAM"}));
+  const go1 = el("button",{class:"btn",text:"Connect Torrentio + TorBox",onclick:async()=>{
+    const k = key.value.trim(); if (!k) return toast("Paste your TorBox API key first.");
+    if (!/^[A-Za-z0-9-]{10,}$/.test(k)) return toast("That doesn't look like a TorBox API key.");
+    const opts = ["sort=qualitysize", tq.value, "torbox="+k].filter(Boolean).join("|");
+    go1.disabled = true; go1.textContent = "Connecting…";
+    try{ await installAddon(`https://torrentio.strem.fun/${opts}/manifest.json`); key.value=""; render(); }
+    catch(e){ toast("Couldn't install Torrentio: "+e.message, 5000); }
+    go1.disabled = false; go1.textContent = "Connect Torrentio + TorBox";
+  }});
+  main.append(el("div",{class:"panel"},
+    el("h2",{style:{marginTop:0},text:"1. Torrentio with TorBox"}),
+    el("p",{class:"muted"},"Find your key at ", el("a",{href:"https://torbox.app/settings",target:"_blank",rel:"noopener",text:"torbox.app/settings"}), " (API key section). It's saved only inside this app on your Mac."),
+    el("div",{class:"formrow"}, key, tq, go1)));
+
+  // Comet
+  const cometUrl = el("input",{placeholder:"Paste your Comet install link (https://… or stremio://…)"});
+  main.append(el("div",{class:"panel",style:{marginTop:"14px"}},
+    el("h2",{style:{marginTop:0},text:"2. Comet with TorBox"}),
+    el("ol",{class:"steps muted"},
+      el("li",{}, "Open ", el("a",{href:"https://comet.elfhosted.com/configure",target:"_blank",rel:"noopener",text:"Comet's setup page"}), "."),
+      el("li",{text:"Choose TorBox as the debrid service and paste your TorBox API key there."}),
+      el("li",{text:"Click “Copy link” (or right-click the Install button and copy the link), then paste it below."})),
+    el("div",{class:"formrow"}, cometUrl, el("button",{class:"btn",text:"Add Comet",onclick:async(e)=>{
+      if (!cometUrl.value.trim()) return toast("Paste the Comet link first.");
+      e.target.disabled = true;
+      try{ await installAddon(cometUrl.value); cometUrl.value=""; render(); }catch(err){ toast("Couldn't install: "+err.message, 5000); }
+      e.target.disabled = false;
+    }}))));
+
+  // Any addon
+  const anyUrl = el("input",{placeholder:"Any Stremio addon link (manifest.json)"});
+  main.append(el("div",{class:"panel",style:{marginTop:"14px"}},
+    el("h2",{style:{marginTop:0},text:"Other addons"}),
+    el("p",{class:"muted",text:"Any Stremio addon works here: catalogs (e.g. more lists), metadata or streams."}),
+    el("div",{class:"formrow"}, anyUrl, el("button",{class:"btn ghost",text:"Install",onclick:async(e)=>{
+      if (!anyUrl.value.trim()) return;
+      e.target.disabled = true;
+      try{ await installAddon(anyUrl.value); anyUrl.value=""; render(); }catch(err){ toast("Couldn't install: "+err.message, 5000); }
+      e.target.disabled = false;
+    }}))));
+
+  const tk = el("input",{type:"password",placeholder:tmdbKey()?"TMDB key saved (paste a new one to replace)":"Paste a free TMDB API key (optional)",autocomplete:"off"});
+  main.append(el("div",{class:"panel",style:{marginTop:"14px"}},
+    el("h2",{style:{marginTop:0},text:"Trending rows (optional)"}),
+    el("p",{class:"muted"},"The Board already shows Cinemeta's “Popular right now” lists, which update daily with no setup. For “Trending today / this week” rows from TMDB, get a free key at ",
+      el("a",{href:"https://www.themoviedb.org/settings/api",target:"_blank",rel:"noopener",text:"themoviedb.org/settings/api"}), " and paste it here."),
+    el("div",{class:"formrow"}, tk,
+      el("button",{class:"btn ghost",text:"Save key",onclick:async(e)=>{
+        const v = tk.value.trim(); if (!v) return;
+        LS.set("tmdbKey", v); e.target.disabled = true;
+        try{ await tmdbGet("/configuration"); toast("TMDB connected. Trending rows are on the Board."); render(); }
+        catch(err){ LS.set("tmdbKey",""); toast(err.message, 5000); e.target.disabled = false; }
+      }}),
+      tmdbKey() ? el("button",{class:"btn danger",text:"Remove",onclick:()=>{ LS.set("tmdbKey",""); render(); }}) : null)));
+
+  const ok = el("input",{type:"password",placeholder:omdbKey()?"OMDb key saved (paste a new one to replace)":"Paste a free OMDb API key (optional)",autocomplete:"off"});
+  main.append(el("div",{class:"panel",style:{marginTop:"14px"}},
+    el("h2",{style:{marginTop:0},text:"Ratings (optional)"}),
+    el("p",{class:"muted"},"Title pages show the IMDb rating already. To add Rotten Tomatoes and Metacritic scores, get a free key at ",
+      el("a",{href:"https://www.omdbapi.com/apikey.aspx",target:"_blank",rel:"noopener",text:"omdbapi.com"}), " and paste it here."),
+    el("div",{class:"formrow"}, ok,
+      el("button",{class:"btn ghost",text:"Save key",onclick:async(e)=>{
+        const v = ok.value.trim(); if (!v) return;
+        try{ const r = await (await fetch(`https://www.omdbapi.com/?i=tt0111161&apikey=${encodeURIComponent(v)}`)).json(); if (r.Response === "False") throw new Error(r.Error || "Key not accepted"); LS.set("omdbKey", v); toast("Ratings connected"); render(); }
+        catch(err){ toast(err.message, 5000); }
+      }}),
+      omdbKey() ? el("button",{class:"btn danger",text:"Remove",onclick:()=>{ LS.set("omdbKey",""); render(); }}) : null)));
+
+  main.append(el("h2",{text:"Installed"}));
+  if (!addons.length) main.append(el("p",{class:"muted",text:"Nothing installed."}));
+  addons.forEach((a,i) => {
+    const m = a.manifest||{};
+    const res = (m.resources||[]).map(r=>typeof r==="string"?r:r.name);
+    main.append(el("div",{class:"addon"},
+      safeUrl(m.logo) ? el("img",{src:safeUrl(m.logo),alt:""}) : el("img",{alt:""}),
+      el("div",{style:{flex:1,minWidth:0}}, el("div",{class:"nm",text:`${m.name||"Addon"} `}, el("span",{class:"muted",style:{fontWeight:400,fontSize:"12px"},text:m.version?"v"+m.version:""})),
+        el("div",{class:"ds",text:(res.join(" · ")+" — "+hideKey(a.url))})),
+      el("button",{class:"btn ghost sm",text:"↑",title:"Move up (earlier addons show first)",disabled:i===0?"":null,onclick:()=>{ [addons[i-1],addons[i]]=[addons[i],addons[i-1]]; saveAddons(); render(); }}),
+      el("button",{class:"btn danger sm",text:"Remove",onclick:()=>{ if (!confirm(`Remove ${m.name}?`)) return; addons.splice(i,1); saveAddons(); render(); }})));
+  });
+  if (!addons.some(a=>a.manifest&&a.manifest.id==="com.linvo.cinemeta")){
+    main.append(el("button",{class:"btn ghost",text:"Restore Cinemeta catalog",onclick:async()=>{ try{ await installAddon(CINEMETA); render(); }catch(e){ toast(e.message); } }}));
+  }
+}
+
+
+/* ---------------- anime corner ---------------- */
+function animeAddons(){ return addons.filter(a => /kitsu|anime/i.test(a.manifest.id + " " + a.manifest.name) && supportsResource(a.manifest, "catalog")); }
+function renderAnime(rt){
+  const inp = el("input",{type:"search",placeholder:"Search anime…",value:rt.q||""});
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") go("anime", inp.value.trim() ? {q:inp.value.trim()} : {}); });
+  main.append(el("div",{class:"top"}, inp), el("div",{class:"anime-hero"},
+    el("h1",{text:"Anime corner"}),
+    el("p",{class:"muted",text:"Seasonal, trending and classic anime from Kitsu. Fansub releases (SubsPlease, Erai-raws and others via Nyaa) come with subtitles built into the file. TaeFlix turns those on automatically, and you can switch track or language from the CC button."})));
+  const srcs = animeAddons();
+  if (!srcs.length){
+    main.append(el("div",{class:"panel"}, "The anime catalog addon isn't installed. ", isAdmin() ? el("button",{class:"btn sm",text:"Install Kitsu",onclick:async()=>{ try{ await installAddon(KITSU); render(); }catch(e){ toast(e.message); } }}) : null));
+    return;
+  }
+  if (!hasStreamAddon()) main.append(el("p",{class:"muted",text:"Tip: Torrentio with TorBox finds anime streams too, including dual-audio and fansub releases."}));
+  for (const a of srcs){
+    const cats = (a.manifest.catalogs||[]);
+    for (const c of cats){
+      const searchable = (c.extra||[]).some(x => x.name === "search") || (c.extraSupported||[]).includes("search");
+      if (rt.q ? !searchable : (c.extra||[]).some(x => x.isRequired)) continue;
+      const r = rowShell(rt.q ? `“${rt.q}”` : (c.name||c.id), (c.type==="series"?"Series":c.type==="movie"?"Movies":c.type));
+      main.append(r.head, r.row);
+      addonReq(a,"catalog",c.type,c.id, rt.q ? "search="+encodeURIComponent(rt.q) : null).then(res => r.fill(res.metas||[], c.type)).catch(r.fail);
+      if (rt.q) break;
+    }
+  }
+}
+
+/* ---------------- year in review ---------------- */
+function renderStats(){
+  const st = LS.get("stats", {days:{}, titles:{}});
+  const year = String(new Date().getFullYear());
+  const days = Object.entries(st.days).filter(([d]) => d.startsWith(year)).sort();
+  const total = days.reduce((n,[,v]) => n+v, 0);
+  const p = curProfile();
+  main.append(el("div",{class:"yir"},
+    el("div",{class:"muted",style:{letterSpacing:".14em",textTransform:"uppercase",fontSize:"12px"},text:"TaeFlix · " + year}),
+    el("h1",{text:`${p.name}'s year in review`})));
+  if (total < 60){ main.append(el("p",{class:"muted",text:"Watch a few things and your stats will appear here."})); return; }
+  // streak
+  let best = 0, cur = 0, prev = null;
+  for (const [d] of days){ const dt = new Date(d); cur = (prev && (dt - prev) === 864e5) ? cur+1 : 1; best = Math.max(best, cur); prev = dt; }
+  const titles = Object.entries(st.titles).map(([id,v]) => ({id,...v})).sort((a,b)=>b.sec-a.sec);
+  const genres = {}; titles.forEach(t => (t.genres||[]).forEach(g => genres[g] = (genres[g]||0) + t.sec));
+  const topG = Object.entries(genres).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const months = Array(12).fill(0); days.forEach(([d,v]) => months[+d.slice(5,7)-1] += v);
+  const maxM = Math.max(...months, 1);
+  const mov = titles.filter(t=>t.type==="movie").reduce((n,t)=>n+t.sec,0), ser = titles.filter(t=>t.type==="series").reduce((n,t)=>n+t.sec,0);
+  const big = (n, l) => el("div",{class:"panel stat"}, el("div",{class:"big",text:n}), el("div",{class:"muted",text:l}));
+  main.append(el("div",{class:"stats"},
+    big(Math.round(total/3600).toLocaleString(), "hours watched"),
+    big(days.length, "days you pressed play"),
+    big(best, "day best streak"),
+    big(titles.length, "titles started")));
+  main.append(el("div",{class:"cols",style:{marginTop:"16px"}},
+    el("div",{class:"panel"}, el("h2",{style:{marginTop:0},text:"Your top titles"}),
+      ...titles.slice(0,5).map((t,i) => el("div",{class:"ep",onclick:()=>go("detail",{type:t.type,id:t.id})},
+        el("div",{class:"rank",text:i+1}), safeUrl(t.poster) ? el("img",{src:safeUrl(t.poster),alt:"",style:{width:"46px",aspectRatio:"2/3"}}) : null,
+        el("div",{}, el("div",{text:t.name}), el("div",{class:"n",text:Math.round(t.sec/3600*10)/10 + " h"}))))),
+    el("div",{class:"panel"}, el("h2",{style:{marginTop:0},text:"By month"}),
+      el("div",{class:"bars"}, months.map((v,i) => el("div",{class:"bar",title:Math.round(v/3600)+" h"}, el("i",{style:{height:Math.max(3, v/maxM*140)+"px"}}), el("span",{text:"JFMAMJJASOND"[i]})))),
+      el("h2",{text:"Top genres"}), el("div",{class:"chips"}, topG.map(([g]) => el("span",{class:"chip",style:{fontSize:"14px",padding:"6px 14px"},text:g}))),
+      el("p",{class:"muted",text:`Movies ${Math.round(mov/(mov+ser||1)*100)}% · Series ${Math.round(ser/(mov+ser||1)*100)}%`}))));
+}
+
+/* ---------------- profiles ---------------- */
+function renderProfiles(){
+  const wrap = el("div",{class:"whos"}, el("h1",{text:"Who's watching?"}));
+  const grid = el("div",{class:"pgrid"});
+  profiles.forEach(p => grid.append(el("button",{class:"pcard"+(p.id===activeProfile?" on":""),onclick:async()=>{
+    if (p.admin && p.pin && p.id !== activeProfile){
+      const pin = await ask(`PIN for ${p.name}`, {password:true}); if (pin == null) return;
+      if (await sha(pin) !== p.pin) return toast("Wrong PIN");
+    }
+    switchProfile(p.id);
+  }}, avatar(p, 96), el("div",{class:"pname",text:p.name + (p.admin ? " ★" : "")}))));
+  wrap.append(grid, el("div",{style:{display:"flex",gap:"10px",justifyContent:"center",marginTop:"28px"}},
+    el("button",{class:"btn ghost",text:"Manage profiles",onclick:()=>go("settings")}),
+    el("button",{class:"btn ghost",text:"✉ Join with invite",onclick:async()=>{ const c = await ask("Paste the invite link or code you were sent"); if (c) acceptInvite(c); }})));
+  main.append(wrap);
+}
+function profilesPanel(){
+  const box = el("div",{class:"panel",style:{marginTop:"14px"}}, el("h2",{style:{marginTop:0},text:"Profiles"}),
+    el("p",{class:"muted",style:{marginTop:0},text:"Everyone shares your TorBox connection and addons, but each profile has its own watchlist, history, theme and player settings. Only the ★ owner profile can see the Addons page (where your TorBox key lives)."}));
+  profiles.forEach((p, i) => {
+    const name = el("input",{value:p.name,style:{maxWidth:"200px"}});
+    name.addEventListener("change", () => { p.name = name.value.trim() || p.name; saveProfiles(); paintProfileChip(); });
+    const colors = el("div",{class:"swatches"}, AVATAR_COLORS.map(c => { const b = el("button",{class:"sw"+(p.color===c?" on":""),style:{width:"24px",height:"24px"},onclick:()=>{ p.color=c; saveProfiles(); render(); }}); b.style.background = c; return b; }));
+    const can = isAdmin() || p.id === activeProfile;
+    const av = can ? el("button",{class:"avbtn",title:"Change picture",onclick:async()=>{ const v = await pickAvatar(p); if (v == null) return; if (v) p.pic = v; else delete p.pic; saveProfiles(); render(); }}, avatar(p, 42), el("span",{class:"avedit",text:"✎"})) : avatar(p, 42);
+    box.append(el("div",{class:"addon",style:{flexWrap:"wrap"}}, av, can ? name : el("b",{text:p.name}), p.admin ? el("span",{class:"chip",text:"★ Owner"}) : null, can ? colors : null,
+      el("div",{style:{flex:1}}),
+      p.admin && isAdmin() ? el("button",{class:"btn ghost sm",text:p.pin?"Change PIN":"Set PIN",onclick:async()=>{
+        const pin = await ask("Owner PIN (4-8 digits, empty removes it)", {password:true}); if (pin == null) return;
+        if (pin === "") { delete p.pin; saveProfiles(); toast("PIN removed"); return render(); }
+        if (!/^\d{4,8}$/.test(pin)) return toast("Use 4 to 8 digits");
+        p.pin = await sha(pin); saveProfiles(); toast("PIN set. Family profiles can't switch to yours without it."); render();
+      }}) : null,
+      !p.admin && isAdmin() ? el("button",{class:"btn danger sm",text:"Delete",onclick:()=>{
+        if (!confirm(`Delete ${p.name}'s profile, watchlist and history?`)) return;
+        profiles.splice(i,1); saveProfiles();
+        Object.keys(localStorage).filter(k => k.startsWith(`tf_p_${p.id}_`)).forEach(k => localStorage.removeItem(k));
+        render();
+      }}) : null));
+  });
+  if (isAdmin()) box.append(el("div",{style:{display:"flex",gap:"8px",margin:"6px 0 10px"}},
+    el("button",{class:"btn ghost sm",text:"👑 Admin page",onclick:()=>go("admin")}), el("button",{class:"btn ghost sm",text:"✉ Invite someone",onclick:()=>inviteDialog()})));
+  if (isAdmin()){
+    const nn = el("input",{placeholder:"Name, e.g. Mum or Jordan",style:{maxWidth:"260px"}});
+    box.append(el("div",{class:"formrow"}, nn, el("button",{class:"btn",text:"Add profile",onclick:()=>{
+      const n = nn.value.trim(); if (!n) return toast("Type a name first");
+      profiles.push({id:"p"+Date.now().toString(36), name:n, color:AVATAR_COLORS[profiles.length % AVATAR_COLORS.length], pic:"gen:"+Math.floor(Math.random()*100000)}); saveProfiles(); render();
+    }})));
+  }
+  return box;
+}
+
+function customColorEditor(){
+  const cs = getComputedStyle(document.documentElement);
+  const cur = LS.get("customColors", null) || {};
+  const val = (k, v) => cur[k] || (/^#[0-9a-f]{6}$/i.test(v.trim()) ? v.trim() : "#000000");
+  const fields = [["bg","Background",val("bg", cs.getPropertyValue("--bg"))],["panel","Panels & cards",val("panel", cs.getPropertyValue("--panel"))],["accent","Accent (buttons, highlights)",val("accent", cs.getPropertyValue("--accent"))],["text","Text",val("text", cs.getPropertyValue("--text"))]];
+  const inputs = {};
+  const apply = () => { const c = {}; for (const [k] of fields) c[k] = inputs[k].value; LS.set("customColors", c); applyTheme(); };
+  const PRESETS = [
+    ["Ocean", {bg:"#06141f",panel:"#0c2233",accent:"#22d3ee",text:"#e3f6fb"}], ["Forest", {bg:"#0b140e",panel:"#13221a",accent:"#4ade80",text:"#e6f4ea"}],
+    ["Sunset", {bg:"#1a0f14",panel:"#27161d",accent:"#fb7185",text:"#fbeef1"}], ["Royal", {bg:"#0e0b1f",panel:"#1a1533",accent:"#facc15",text:"#f1eefc"}],
+    ["Mocha", {bg:"#17120f",panel:"#241c17",accent:"#d6a26b",text:"#f4ece4"}], ["Paper", {bg:"#f7f5f0",panel:"#ffffff",accent:"#2563eb",text:"#1c1c1c"}],
+    ["Candy", {bg:"#fff4fa",panel:"#ffffff",accent:"#db2777",text:"#2a1020"}], ["OLED", {bg:"#000000",panel:"#0c0c0c",accent:"#ffffff",text:"#f2f2f2"}]];
+  return el("div",{},
+    el("h2",{text:"Custom colours"}),
+    el("p",{class:"muted",style:{marginTop:0},text:"Pick any colour for each part, or start from a palette. Saved for this profile."}),
+    el("div",{class:"swatches",style:{marginBottom:"12px"}}, PRESETS.map(([n,c]) => el("button",{class:"btn ghost sm",onclick:()=>{ LS.set("customColors", c); applyTheme(); render(); }},
+      el("span",{style:{display:"inline-block",width:"12px",height:"12px",borderRadius:"50%",background:c.accent,marginRight:"6px",boxShadow:`0 0 0 3px ${c.bg}`}}), n))),
+    el("div",{class:"ccgrid"}, fields.map(([k,label,v]) => { const i = el("input",{type:"color",value:v}); inputs[k] = i; i.addEventListener("input", apply); return el("label",{class:"ccf"}, i, el("span",{text:label})); })),
+    el("button",{class:"btn ghost sm",style:{marginTop:"10px"},text:"Reset to theme colours",onclick:()=>{ LS.set("customColors", null); applyTheme(); render(); }}));
+}
+
+/* ---------------- limits, invites, admin page ---------------- */
+const limits = () => (curProfile().limits) || {};
+function effMaxQ(){ const u = +LS.get("maxQ",0) || 0, c = +limits().maxQ || 0; return c ? (u ? Math.min(u,c) : c) : u; }
+const INVITE_MASK = "taeflix";
+function b64u(bytes){ let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function unb64u(str){ const s = atob(str.replace(/-/g,"+").replace(/_/g,"/") + "===".slice((str.length+3)%4)); return Uint8Array.from(s, c => c.charCodeAt(0)); }
+function xorMask(bytes){ const m = new TextEncoder().encode(INVITE_MASK); return bytes.map((b,i) => b ^ m[i % m.length]); }
+function encodeInvite(o){ return b64u(xorMask(new TextEncoder().encode(JSON.stringify(o)))); }
+function decodeInvite(str){
+  str = String(str||"").trim();
+  const m = str.match(/[#?&]invite=([A-Za-z0-9_-]+)/) || str.match(/^taeflix:\/\/invite[#/]?([A-Za-z0-9_-]+)$/) || str.match(/^([A-Za-z0-9_-]{20,})$/);
+  if (!m) throw new Error("That doesn't look like a TaeFlix invite");
+  const o = JSON.parse(new TextDecoder().decode(xorMask(unb64u(m[1]))));
+  if (!o || o.v !== 1 || !Array.isArray(o.addons)) throw new Error("Unsupported invite");
+  return o;
+}
+function makeInvite(name, lim){
+  const o = {v:1, name, addons:(addons||[]).map(a => a.url)};
+  if (tmdbKey()) o.tmdbKey = tmdbKey();
+  if (omdbKey()) o.omdbKey = omdbKey();
+  if (lim && Object.keys(lim).length) o.limits = lim;
+  if (LS.raw.get("partyServer","")) o.party = LS.raw.get("partyServer","");
+  return encodeInvite(o);
+}
+const WEB_APP_URL = window.TF_WEB_URL || LS.raw.get("webAppUrl", "");
+async function acceptInvite(str){
+  let o; try{ o = decodeInvite(str); }catch(e){ return toast(e.message, 4000); }
+  // a fresh device's automatic "Me" owner profile with nothing in it is removed, so the guest can't reach the Addons page
+  const fresh = profiles.length === 1 && profiles[0].admin && !profiles[0].pin && !Object.keys(LS.raw.get(`p_${profiles[0].id}_library`, {})).length && !(addons||[]).some(a => /torbox|realdebrid|comet/i.test(a.url));
+  const p = {id:"p"+Date.now().toString(36), name:(o.name||"Guest").slice(0,24), color:AVATAR_COLORS[profiles.length % AVATAR_COLORS.length], pic:"gen:"+Math.floor(Math.random()*100000), invited:true};
+  if (o.limits) p.limits = o.limits;
+  if (fresh){ const old = profiles[0].id; Object.keys(localStorage).filter(k => k.startsWith(`tf_p_${old}_`)).forEach(k => localStorage.removeItem(k)); profiles = [p]; }
+  else profiles.push(p);
+  saveProfiles(); activeProfile = p.id; LS.raw.set("activeProfile", p.id);
+  const known = new Set((addons||[]).map(a => a.url));
+  for (const u of o.addons) if (!known.has(u)) { try{ await installAddon(u, true); }catch(e){} }
+  if (o.tmdbKey && !tmdbKey()) LS.set("tmdbKey", o.tmdbKey);
+  if (o.omdbKey && !omdbKey()) LS.set("omdbKey", o.omdbKey);
+  if (o.party && !LS.raw.get("partyServer","")) LS.raw.set("partyServer", o.party);
+  toast(`Welcome, ${p.name}! You're all set.`, 4000);
+  switchProfile(p.id);
+}
+function inviteDialog(){
+  return new Promise(resolve => {
+    const name = el("input",{placeholder:"Their name, e.g. Jordan",style:{width:"100%"}});
+    const q = el("select",{}, [["0","Any quality"],["2160","Up to 4K"],["1080","Up to 1080p"],["720","Up to 720p"]].map(([v,t]) => el("option",{value:v,text:t})));
+    const out = el("div",{style:{display:"none",marginTop:"14px"}});
+    const done = () => { ov.remove(); resolve(); };
+    const copy = (txt, what) => { navigator.clipboard.writeText(txt).then(() => toast(what + " copied"), () => toast("Couldn't copy. Select it and press Cmd+C")); };
+    const gen = () => {
+      const n = name.value.trim(); if (!n) return toast("Type their name first");
+      const lim = {}; if (+q.value) lim.maxQ = +q.value;
+      const code = makeInvite(n, lim);
+      const links = [["Mac app link", "taeflix://invite#" + code]];
+      if (WEB_APP_URL) links.unshift(["Phone link", WEB_APP_URL.replace(/#.*$/,"") + "#invite=" + code]);
+      links.push(["Invite code", code]);
+      out.replaceChildren(...links.map(([l,v]) => el("div",{style:{marginBottom:"10px"}}, el("div",{class:"muted",style:{fontSize:"12px",marginBottom:"4px"},text:l}),
+        el("div",{style:{display:"flex",gap:"6px"}}, el("input",{value:v,readonly:"",style:{flex:1,fontSize:"12px"},onclick:e=>e.target.select()}), el("button",{class:"btn sm",text:"Copy",onclick:()=>copy(v,l)})))),
+        el("p",{class:"muted",style:{fontSize:"12px",margin:"6px 0 0"},text:"Send it privately (text or WhatsApp). It sets up your addons on their device, so anyone with it can stream on your TorBox. Their profile can't open the Addons page."}));
+      out.style.display = "";
+    };
+    const ov = el("div",{class:"modal"}, el("div",{class:"panel",style:{width:"min(480px,92vw)"}},
+      el("h2",{style:{marginTop:0},text:"Invite someone"}),
+      el("label",{class:"muted",style:{fontSize:"13px"},text:"Name"}), name,
+      el("label",{class:"muted",style:{fontSize:"13px",display:"block",marginTop:"10px"},text:"Quality limit"}), q,
+      out,
+      el("div",{style:{display:"flex",gap:"8px",justifyContent:"flex-end",marginTop:"14px"}}, el("button",{class:"btn ghost",text:"Close",onclick:done}), el("button",{class:"btn",text:"Create invite",onclick:gen}))));
+    ov.addEventListener("click", e => { if (e.target === ov) done(); });
+    document.body.append(ov); setTimeout(() => name.focus(), 0);
+  });
+}
+function fmtHours(sec){ return sec >= 3600 ? (sec/3600).toFixed(1) + " h" : Math.round(sec/60) + " min"; }
+function renderAdmin(){
+  main.append(el("h1",{text:"Admin"}),
+    el("p",{class:"muted",style:{marginTop:"-6px"},text:"Everyone who uses TaeFlix on this Mac. Set limits per person, clear history, or invite someone to use it on their own device."}));
+  const today = new Date(); const weekAgo = new Date(today - 7*864e5).toISOString().slice(0,10);
+  const rows = profiles.map(p => {
+    const st = LS.raw.get(`p_${p.id}_stats`, {days:{}, titles:{}});
+    const lib = LS.raw.get(`p_${p.id}_library`, {});
+    const days = Object.keys(st.days).sort();
+    const total = Object.values(st.days).reduce((a,b)=>a+b,0), week = Object.entries(st.days).filter(([d]) => d >= weekAgo).reduce((a,[,v])=>a+v,0);
+    const top = Object.values(st.titles).sort((a,b)=>b.sec-a.sec)[0];
+    return {p, total, week, last:days[days.length-1] || "", list:Object.values(lib).filter(x=>x.list).length, top};
+  });
+  const totalWeek = rows.reduce((a,r)=>a+r.week,0);
+  const big = (n,l) => el("div",{class:"panel stat"}, el("div",{class:"big",text:n}), el("div",{class:"muted",text:l}));
+  main.append(el("div",{class:"stats"}, big(String(profiles.length), "profiles"), big(fmtHours(totalWeek), "watched this week"), big(String((addons||[]).length), "addons installed")));
+  const box = el("div",{class:"panel",style:{marginTop:"14px"}});
+  rows.forEach(({p,total,week,last,list,top}) => {
+    const lim = p.limits || {};
+    const qsel = el("select",{class:"qsel",title:"Highest quality this profile can play"}, [["0","Any quality"],["2160","Up to 4K"],["1080","Up to 1080p"],["720","Up to 720p"],["480","Up to 480p"]].map(([v,t]) => el("option",{value:v,text:t,selected:String(lim.maxQ||0)===v?"selected":null})));
+    qsel.addEventListener("change", () => { p.limits = {...(p.limits||{}), maxQ:+qsel.value}; if (!+qsel.value) delete p.limits.maxQ; saveProfiles(); toast(`${p.name}: ${qsel.selectedOptions[0].text}`); });
+    const tog = (key, label) => { const c = el("input",{type:"checkbox",checked:lim[key]?"":null,style:{padding:0}}); c.addEventListener("change", () => { p.limits = {...(p.limits||{}), [key]:c.checked}; if (!c.checked) delete p.limits[key]; saveProfiles(); paintProfileChip(); }); return el("label",{class:"muted",style:{display:"inline-flex",gap:"6px",alignItems:"center",fontSize:"13px",cursor:"pointer"}}, c, label); };
+    box.append(el("div",{class:"adminrow"},
+      el("div",{class:"adminwho"}, avatar(p, 48), el("div",{}, el("b",{text:p.name + (p.admin ? " ★" : "")}),
+        el("div",{class:"muted",style:{fontSize:"12px"},text:[p.admin ? "Owner" : p.invited ? "Joined by invite" : "Family", last ? "last watched " + last : "hasn't watched yet"].join(" · ")}))),
+      el("div",{class:"adminnums"}, el("div",{}, el("b",{text:fmtHours(week)}), el("span",{class:"muted",text:" this week"})), el("div",{}, el("b",{text:fmtHours(total)}), el("span",{class:"muted",text:" total"})), el("div",{}, el("b",{text:String(list)}), el("span",{class:"muted",text:" on watchlist"})),
+        top ? el("div",{class:"muted",style:{fontSize:"12px"},text:"Most watched: " + top.name}) : null),
+      p.admin ? el("div",{class:"muted",style:{fontSize:"13px"},text:p.pin ? "🔒 PIN set" : "No PIN. Set one in Settings › Profiles so others can't open your profile."}) :
+      el("div",{class:"adminlim"}, qsel, tog("noDownloads","No downloads"), tog("noAnime","Hide Anime"),
+        el("div",{style:{display:"flex",gap:"6px"}},
+          el("button",{class:"btn ghost sm",text:"Clear history",onclick:()=>{ if (!confirm(`Clear ${p.name}'s history and Continue watching? Their watchlist stays.`)) return;
+            const lib = LS.raw.get(`p_${p.id}_library`, {}); for (const k of Object.keys(lib)) { if (lib[k].list) { delete lib[k].progress; delete lib[k].videoId; delete lib[k].watched; } else delete lib[k]; }
+            LS.raw.set(`p_${p.id}_library`, lib); if (p.id === activeProfile) library = lib; toast("History cleared"); render(); }}),
+          el("button",{class:"btn danger sm",text:"Delete",onclick:()=>{ if (!confirm(`Delete ${p.name}'s profile, watchlist and history?`)) return;
+            profiles.splice(profiles.indexOf(p),1); saveProfiles(); Object.keys(localStorage).filter(k => k.startsWith(`tf_p_${p.id}_`)).forEach(k => localStorage.removeItem(k)); render(); }})))));
+  });
+  const srv = el("input",{value:LS.raw.get("partyServer",""),placeholder:DEFAULT_PARTY || "https://taeflix-party.<you>.workers.dev",style:{flex:1,minWidth:"260px"}});
+  const partyBox = el("div",{class:"panel",style:{marginTop:"14px"}}, el("h2",{style:{marginTop:0},text:"👥 Watch party server"}),
+    el("p",{class:"muted",style:{marginTop:0},text:"Keeps everyone's play, pause and position in sync. It never sees your TorBox key or the video, only the title and timestamps. New invites include this address."}),
+    el("div",{class:"formrow"}, srv, el("button",{class:"btn",text:"Save & test",onclick:async()=>{
+      const u = srv.value.trim().replace(/\/+$/,""); if (u && !/^https?:\/\//.test(u)) return toast("Paste the full https:// address");
+      LS.raw.set("partyServer", u); if (!u && !DEFAULT_PARTY) return toast("Cleared");
+      try{ const r = await (await fetch((u || DEFAULT_PARTY) + "/health")).json(); toast(r && r.app === "taeflix-party" ? "✓ Watch party server is working" : "That address answered, but it isn't a TaeFlix party server", 4000); }catch(e){ toast("Couldn't reach it: " + e.message, 4500); }
+    }})));
+  main.append(box, partyBox,
+    el("div",{style:{display:"flex",gap:"8px",marginTop:"14px",flexWrap:"wrap"}},
+      el("button",{class:"btn",text:"✉ Invite someone",onclick:()=>inviteDialog()}),
+      el("button",{class:"btn ghost",text:"Manage profiles",onclick:()=>go("settings")})));
+}
+
+/* ---------------- watch party ---------------- */
+const DEFAULT_PARTY = window.TF_PARTY_URL || "";
+const party = {ws:null, code:"", members:[], you:"", applying:0, offset:0, remoteLoad:false, pendingSync:null, retries:0, leaving:false, chat:[], open:false, sendT:null, beat:null};
+const partyServer = () => (LS.raw.get("partyServer","") || DEFAULT_PARTY).replace(/\/+$/,"");
+const partyOn = () => !!(party.ws && party.ws.readyState === 1);
+function partySend(o){ if (partyOn()) party.ws.send(JSON.stringify(o)); }
+function partyCode(){ const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; return Array.from(crypto.getRandomValues(new Uint8Array(6)), b => a[b % a.length]).join(""); }
+function partyLink(){ const w = WEB_APP_URL ? WEB_APP_URL.replace(/#.*$/,"") + "#party=" + party.code : ""; return {mac:"taeflix://party#" + party.code, web:w}; }
+function partyJoin(code){
+  code = String(code||"").toUpperCase().replace(/^.*[#=\/]/,"").replace(/[^A-Z0-9]/g,"");
+  if (!/^[A-Z0-9]{4,10}$/.test(code)) return toast("That party code doesn't look right");
+  const srv = partyServer();
+  if (!srv) return toast(isAdmin() ? "Set up the watch party server first (Admin page)." : "Watch party isn't set up yet. Ask the owner to switch it on.", 4500);
+  partyLeave(true);
+  party.code = code; party.leaving = false; party.chat = [];
+  const ws = new WebSocket(srv.replace(/^http/,"ws") + "/room/" + code);
+  party.ws = ws;
+  ws.onopen = () => { party.retries = 0; const p = curProfile(); ws.send(JSON.stringify({t:"hello", id:p.id + "-" + (sessionStorage.tf_dev || (sessionStorage.tf_dev = Math.random().toString(36).slice(2,7))), name:p.name, pic:p.pic||""})); };
+  ws.onmessage = e => { let m; try{ m = JSON.parse(e.data); }catch(_){ return; } partyMsg(m); };
+  ws.onclose = () => { if (party.ws !== ws) return; party.ws = null; paintParty();
+    if (!party.leaving && party.retries < 8){ party.retries++; setTimeout(() => { if (!party.leaving && party.code === code && !party.ws) partyJoin(code); }, Math.min(1000 * 2 ** party.retries, 15000)); } };
+  clearInterval(party.beat); party.beat = setInterval(partyHeartbeat, 8000);
+  paintParty();
+}
+function partyStart(){ partyJoin(partyCode()); const once = setInterval(() => { if (!party.ws) return clearInterval(once); if (partyOn() && party.you){ clearInterval(once); if (player) partySendLoad(); party.open = true; paintParty(); } }, 150); }
+function partyLeave(silent){
+  party.leaving = true; clearInterval(party.beat);
+  if (party.ws){ try{ party.ws.close(); }catch(e){} }
+  party.ws = null; party.code = ""; party.members = []; party.you = ""; party.open = false;
+  paintParty(); if (!silent) toast("Left the watch party");
+}
+function partyMsg(m){
+  if (m.t === "welcome"){ party.you = m.you; party.members = m.members || []; party.offset = (m.now || Date.now()) - Date.now();
+    if (m.load) partyApplyLoad(m.load, m.sync); paintParty(); return; }
+  if (m.t === "members"){ party.members = m.members || []; if (m.joined) toast(`👥 ${m.joined} joined the party`); if (m.left) toast(`👥 ${m.left} left`); paintParty(); return; }
+  if (m.t === "load") return partyApplyLoad(m, null);
+  if (m.t === "sync") return partyApplySync(m);
+  if (m.t === "chat"){ party.chat.push(m); party.chat = party.chat.slice(-60); if (!party.open && m.from !== party.you) toast(`💬 ${m.name}: ${m.text}`); paintParty(); return; }
+  if (m.t === "react") return partyBurst(m.emoji, m.name);
+}
+function partyStreamKey(s){ return ((s && s.behaviorHints && s.behaviorHints.filename) || (s && s.title) || "").split("\n")[0].trim(); }
+function partySendLoad(){
+  if (!player || !partyOn()) return;
+  const m = player.meta;
+  partySend({t:"load", meta:{id:m.id, type:player.type, name:m.name, poster:m.poster}, videoId:player.videoId, title:player.title, stream:{key:partyStreamKey(player.stream), res:player.info && player.info.res}, pos:player.t(), paused:player.video.paused, rate:player.video.playbackRate});
+}
+async function partyApplyLoad(m, sync){
+  sync = sync || {pos:m.pos, paused:m.paused, rate:m.rate, at:m.at};
+  if (player && player.meta.id === m.meta.id && player.videoId === m.videoId) return partyApplySync(sync);
+  toast(`👥 ${m.name || "Someone"} started ${m.title || m.meta.name}`);
+  const vid = m.videoId || m.meta.id, type = m.meta.type;
+  const srcs = addons.filter(a => supports(a,"stream",type,vid));
+  const lists = await Promise.all(srcs.map(a => addonReq(a,"stream",type,vid,null).then(r => (r.streams||[]).filter(s => safeUrl(s.url)).map(s => ({s, info:streamInfo(s)}))).catch(()=>[])));
+  let pick = lists.flat().find(x => m.stream && m.stream.key && partyStreamKey(x.s) === m.stream.key);
+  if (!pick) pick = await fetchBestStream(type, vid, m.stream);
+  if (!pick) return toast("Couldn't find a stream for this title on your addons", 4500);
+  let meta = m.meta; try{ meta = await fetchMeta(type, m.meta.id) || meta; }catch(e){}
+  party.remoteLoad = true; party.pendingSync = sync;
+  await openPlayer({url:pick.s.url, title:m.title || meta.name, meta, videoId:vid, type, info:pick.info, stream:pick.s});
+  party.remoteLoad = false;
+}
+function partyExpected(s){ return (+s.pos||0) + (s.paused ? 0 : Math.max(0, (Date.now() + party.offset - (s.at || Date.now())) / 1000) * (s.rate || 1)); }
+function partyApplySync(s){
+  if (!player){ party.pendingSync = s; return; }
+  const v = player.video, want = partyExpected(s), diff = want - player.t();
+  party.applying = Date.now() + 1200;
+  if (Math.abs(diff) > (s.paused ? (player.engine() ? 2 : 0.4) : (player.engine() ? 3 : 1.5))) player.seekTo(want);
+  if (s.rate && v.playbackRate !== s.rate) v.playbackRate = s.rate;
+  if (s.paused && !v.paused) v.pause();
+  if (!s.paused && v.paused) v.play().catch(()=>{});
+}
+function partyLocal(){
+  if (!partyOn() || Date.now() < party.applying || !player) return;
+  clearTimeout(party.sendT); party.sendT = setTimeout(() => { if (player && partyOn()) partySend({t:"sync", pos:player.t(), paused:player.video.paused, rate:player.video.playbackRate}); }, 250);
+}
+function partyHeartbeat(){
+  // the member who sorts first keeps everyone in step while playing
+  if (!partyOn() || !player || player.video.paused || !party.members.length) return;
+  if ([...party.members].sort((a,b) => a.id < b.id ? -1 : 1)[0].id !== party.you) return;
+  partySend({t:"sync", pos:player.t(), paused:false, rate:player.video.playbackRate});
+}
+function partyPlayerOpened(){
+  if (!party.code) return;
+  if (party.pendingSync){ const s = party.pendingSync; party.pendingSync = null; const go = () => partyApplySync(s); player.video.readyState >= 2 ? go() : player.video.addEventListener("loadeddata", go, {once:true}); return; }
+  if (!party.remoteLoad) partySendLoad();
+}
+function partyBurst(emoji, name){
+  const host = (player && player.box) || document.body;
+  const b = el("div",{class:"pburst",text:emoji}); b.style.left = (20 + Math.random()*60) + "%";
+  if (name) b.title = name; host.append(b); setTimeout(() => b.remove(), 2600);
+}
+function paintParty(){
+  let pill = document.getElementById("partyPill");
+  if (!party.code){ if (pill) pill.remove(); const pn = document.getElementById("partyPanel"); if (pn) pn.remove(); return; }
+  if (!pill){ pill = el("button",{id:"partyPill",onclick:()=>{ party.open = !party.open; paintParty(); }}); document.body.append(pill); }
+  pill.replaceChildren(el("span",{class:"pdot"+(partyOn()?" on":"")}), el("span",{text:`Party ${party.code}`}), el("div",{class:"pavs"}, party.members.slice(0,5).map(p => avatar(p, 22))));
+  let pn = document.getElementById("partyPanel");
+  if (!party.open){ if (pn) pn.remove(); return; }
+  const links = partyLink();
+  const log = el("div",{class:"pchat"}, party.chat.length ? party.chat.map(c => el("div",{}, el("b",{text:c.name + ": "}), document.createTextNode(c.text))) : el("div",{class:"muted",text:"Say hi 👋"}));
+  const inp = el("input",{placeholder:"Message…",maxlength:"300"});
+  inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && inp.value.trim()){ partySend({t:"chat", text:inp.value.trim()}); inp.value = ""; } });
+  const copy = (t, w) => navigator.clipboard.writeText(t).then(() => toast(w + " copied"), () => toast("Couldn't copy"));
+  const panel = el("div",{id:"partyPanel"},
+    el("div",{style:{display:"flex",alignItems:"center",gap:"8px"}}, el("b",{style:{flex:1},text:"👥 Watch party"}), el("span",{class:"muted",style:{fontSize:"12px"},text:partyOn() ? "connected" : "reconnecting…"})),
+    el("div",{class:"pcode"}, el("span",{text:party.code}), el("button",{class:"btn ghost sm",text:"Copy link",onclick:()=>copy(links.mac + (links.web ? "\n" + links.web : ""), "Party link")})),
+    el("div",{class:"muted",style:{fontSize:"12px"},text:"Friends open the link, or tap Join party and type the code. Play, pause and seeking stay in sync for everyone."}),
+    el("div",{class:"pmem"}, party.members.map(p => el("div",{title:p.name}, avatar(p, 30), el("span",{text:p.id === party.you ? p.name + " (you)" : p.name})))),
+    log, inp,
+    el("div",{class:"preact"}, ["😂","😮","😱","❤️","👏","🔥","🍿"].map(e => el("button",{text:e,onclick:()=>partySend({t:"react", emoji:e})}))),
+    el("button",{class:"btn danger sm",style:{marginTop:"8px"},text:"Leave party",onclick:()=>partyLeave()}));
+  if (pn) pn.replaceWith(panel); else document.body.append(panel);
+  log.scrollTop = log.scrollHeight;
+}
+function partyDialog(){
+  if (party.code){ party.open = true; return paintParty(); }
+  return new Promise(resolve => {
+    const code = el("input",{placeholder:"Party code, e.g. K7QF2M",style:{width:"100%",textTransform:"uppercase"},maxlength:"10"});
+    const done = () => { ov.remove(); resolve(); };
+    const ov = el("div",{class:"modal"}, el("div",{class:"panel",style:{width:"min(420px,92vw)"}},
+      el("h2",{style:{marginTop:0},text:"👥 Watch party"}),
+      el("p",{class:"muted",style:{marginTop:0},text:"Watch together from different places. Everyone stays in sync, with chat and reactions."}),
+      el("button",{class:"btn",style:{width:"100%"},text:player ? "Start a party with what's playing" : "Start a new party",onclick:()=>{ done(); partyStart(); }}),
+      el("div",{class:"muted",style:{textAlign:"center",margin:"12px 0",fontSize:"13px"},text:"or join one"}), code,
+      el("div",{style:{display:"flex",gap:"8px",justifyContent:"flex-end",marginTop:"14px"}}, el("button",{class:"btn ghost",text:"Cancel",onclick:done}), el("button",{class:"btn",text:"Join",onclick:()=>{ done(); partyJoin(code.value); }}))));
+    code.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter"){ done(); partyJoin(code.value); } });
+    ov.addEventListener("click", e => { if (e.target === ov) done(); });
+    document.body.append(ov); setTimeout(() => code.focus(), 0);
+  });
+}
+
+/* ---------------- settings page ---------------- */
+function renderSettings(){
+  main.append(el("h1",{text:"Settings"}));
+  // Appearance
+  const cur = LS.get("theme","teal");
+  const grid = el("div",{class:"themes"}, Object.entries(THEMES).map(([id,th]) => {
+    const v = th.vars;
+    return el("button",{class:"tcard"+(id===cur?" on":""),onclick:()=>{ LS.set("theme",id); LS.set("customColors", null); applyTheme(); render(); }},
+      el("div",{class:"tprev",style:{background:v["app-bg"]}},
+        el("i",{style:{background:v.panel2,border:"1px solid "+v.line}}), el("i",{style:{background:v.panel2,border:"1px solid "+v.line}}),
+        el("i",{style:{background:v.accent,height:"54px"}}), el("i",{style:{background:v.accent2,height:"30px"}})),
+      el("div",{class:"tname",style:{fontFamily:v.font||"inherit"}}, th.name, el("small",{text:th.desc})));
+  }));
+  const acc = LS.get("accent","");
+  const sws = el("div",{class:"swatches"}, ACCENTS.map(([val,name]) => {
+    const b = el("button",{class:"sw"+(val===acc?" on":""),title:name,onclick:()=>{ LS.set("accent",val); const cc = LS.get("customColors", null); if (cc){ if (val) cc.accent = val.split("|")[0]; else delete cc.accent; LS.set("customColors", cc); } applyTheme(); render(); }});
+    b.style.background = val ? `linear-gradient(135deg,${val.split("|")[1]},${val.split("|")[0]})` : "conic-gradient(var(--accent) 0 50%, var(--panel2) 0)";
+    return b;
+  }));
+  main.append(el("div",{class:"panel"},
+    el("h2",{style:{marginTop:0},text:"Theme"}), grid,
+    el("h2",{text:"Accent colour"}), el("p",{class:"muted",style:{marginTop:0},text:"Works with any theme. The first swatch uses the theme's own colour."}), sws,
+    customColorEditor()));
+  // Home screen rows
+  const rowsBox = el("div",{});
+  const drawRows = () => {
+    const rows = orderedRows();
+    rowsBox.replaceChildren(...rows.map((d,i) => el("div",{class:"addon",style:{padding:"8px 12px",marginBottom:"6px"}},
+      el("input",{type:"checkbox",checked:d.hidden?null:"",style:{padding:0},onchange:e=>{ const h = new Set(LS.get("homeHidden",[])); e.target.checked ? h.delete(d.id) : h.add(d.id); LS.set("homeHidden",[...h]); }}),
+      el("div",{style:{flex:1},text:d.label}),
+      el("button",{class:"btn ghost sm",text:"↑",disabled:i===0?"":null,onclick:()=>{ const ids = rows.map(x=>x.id); [ids[i-1],ids[i]]=[ids[i],ids[i-1]]; LS.set("homeOrder",ids); drawRows(); }}),
+      el("button",{class:"btn ghost sm",text:"↓",disabled:i===rows.length-1?"":null,onclick:()=>{ const ids = rows.map(x=>x.id); [ids[i+1],ids[i]]=[ids[i],ids[i+1]]; LS.set("homeOrder",ids); drawRows(); }}))));
+  };
+  drawRows();
+  main.append(el("div",{class:"panel",style:{marginTop:"14px"}}, el("h2",{style:{marginTop:0},text:"Home screen"}),
+    el("p",{class:"muted",style:{marginTop:0},text:"Tick the rows you want on your Board and put them in your own order. This is saved for this profile only."}), rowsBox,
+    el("button",{class:"btn ghost sm",text:"Reset to default",onclick:()=>{ LS.set("homeOrder",[]); LS.set("homeHidden",[]); drawRows(); }})));
+  // Viewing
+  const sf = el("input",{type:"checkbox",checked:LS.get("spoilerFree",false)?"":null,style:{padding:0},onchange:e=>LS.set("spoilerFree",e.target.checked)});
+  main.append(el("div",{class:"panel",style:{marginTop:"14px"}}, el("h2",{style:{marginTop:0},text:"Viewing"}),
+    el("label",{style:{display:"flex",gap:"10px",alignItems:"center",cursor:"pointer"}}, sf, el("span",{}, el("b",{text:"Spoiler-free mode. "}), el("span",{class:"muted",text:"Blurs thumbnails and hides titles of episodes you haven't watched yet."}))),
+    el("div",{style:{marginTop:"12px"}}, el("button",{class:"btn ghost",text:"📊 My year in review",onclick:()=>go("stats")}))));
+  main.append(profilesPanel());
+  if (window.taeflix && window.taeflix.updates){
+    const ver = el("span",{class:"muted",text:"…"});
+    window.taeflix.updates.version().then(v => ver.textContent = `Version ${v.ui}`);
+    main.append(el("div",{class:"panel",style:{marginTop:"14px"}}, el("h2",{style:{marginTop:0},text:"About"}), ver, " ",
+      el("button",{class:"btn ghost sm",text:"Check for updates",onclick:async()=>{ const u = await window.taeflix.updates.check(); if (u) showUpdateBanner(u); else toast("You're on the latest version"); }})));
+  }
+  const ps = el("select",{},
+    [["auto","Automatic (recommended): built-in player, plays every format"],["builtin","Always the built-in player"],["iina","Always IINA"],["vlc","Always VLC"]]
+      .map(([v,t]) => el("option",{value:v,text:t,selected:prefPlayer()===v?"selected":null})));
+  ps.addEventListener("change", () => { LS.set("player", ps.value); toast("Saved"); });
+  const pstat = el("div",{class:"muted",style:{fontSize:"13px"}});
+  const pinfo = () => { pstat.textContent = window.taeflix ? `Installed: IINA ${extPlayers.iina?"✓":"✗"} · VLC ${extPlayers.vlc?"✓":"✗"}` + (!extPlayers.iina && !extPlayers.vlc ? " (install IINA from iina.io for full audio support)" : "") : ""; };
+  pinfo(); if (window.taeflix && window.taeflix.players) window.taeflix.players().then(p => { extPlayers = p||extPlayers; pinfo(); });
+  main.append(el("div",{class:"panel",style:{marginTop:"14px"}},
+    el("h2",{style:{marginTop:0},text:"Player"}),
+    el("p",{class:"muted"}, enginePort ? "The built-in player handles MKV, HEVC and Dolby/DTS audio itself (audio is converted on this Mac as it plays). You can still choose IINA or VLC if you prefer. " : "The browser player can't play Dolby Digital / DD+ / TrueHD / DTS audio. ",
+      el("a",{href:"https://iina.io",target:"_blank",rel:"noopener",text:"IINA"}), " is a free Mac player."),
+    el("div",{class:"formrow"}, ps), pstat));
+}
+
+/* ---------------- updates ---------------- */
+function showUpdateBanner(u){
+  if (!u || document.querySelector(".updbar")) return;
+  const bar = el("div",{class:"updbar"},
+    el("b",{text:`TaeFlix ${u.version} is ready.`}), el("span",{class:"muted",text:u.notes ? " " + u.notes : ""}),
+    el("div",{style:{flex:1}}),
+    u.needsFullDownload
+      ? el("a",{class:"btn sm",href:safeUrl(u.downloadUrl)||"https://github.com/BlueLagoonFM/taeflix",target:"_blank",rel:"noopener",style:{textDecoration:"none"},text:"Download"})
+      : el("button",{class:"btn sm",text:"Update & restart",onclick:async e=>{ e.target.disabled = true; e.target.textContent = "Updating…"; const r = await window.taeflix.updates.install(); if (!r || !r.ok){ toast("Update failed: " + (r && r.error || "unknown"), 5000); e.target.disabled = false; e.target.textContent = "Update & restart"; } }}),
+    el("button",{class:"btn ghost sm",text:"Later",onclick:()=>bar.remove()}));
+  document.body.append(bar);
+}
+if (window.taeflix && window.taeflix.updates) window.taeflix.updates.onAvailable(showUpdateBanner);
+
+/* ---------------- boot ---------------- */
+(async () => {
+  main.append(el("div",{}, el("span",{class:"spin"}), " Starting…"));
+  await ensureDefaults();
+  const inv = !window.TF_WEB && location.hash.match(/invite=([A-Za-z0-9_-]+)/);
+  if (inv){ history.replaceState(null, "", location.pathname); await acceptInvite(inv[1]); sessionStorage.setItem("tf_picked","1"); }
+  const pj = !window.TF_WEB && location.hash.match(/party=([A-Za-z0-9]+)/);
+  if (pj){ history.replaceState(null, "", location.pathname); setTimeout(() => partyJoin(pj[1]), 500); }
+  if (window.taeflix && window.taeflix.onDeepLink) window.taeflix.onDeepLink(d => d.kind === "party" ? partyJoin(d.code) : acceptInvite(d.code));
+  try{ route = JSON.parse(decodeURIComponent(location.hash.slice(1))) || {name:"home"}; }catch(e){ route = {name:"home"}; }
+  if (profiles.length > 1 && !sessionStorage.getItem("tf_picked")) route = {name:"profiles"};
+  render();
+})();
+</script>
+</body>
+</html>

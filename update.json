@@ -1,0 +1,7 @@
+{
+  "version": "0.6.0",
+  "minShell": 6,
+  "notes": "Admin page, invite links, watch party, custom colours and profile pictures.",
+  "files": { "index.html": "c4b4d90ba91efacea5a23065d52faf0f70c8796906a411691d6bdb6810aeeff4" },
+  "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
+}
