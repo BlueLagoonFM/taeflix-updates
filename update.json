@@ -1,7 +1,7 @@
 {
-  "version": "0.6.2",
+  "version": "0.6.3",
   "minShell": 6,
-  "notes": "New default theme: Lumen. Watch party is switched on.",
-  "files": { "index.html": "e5c957213600b542b6297ff21813b21fff7a9e9bbb5067b0a2c3435f369009c0" },
+  "notes": "TaeFlix accounts: sign in once and your profiles sync across devices.",
+  "files": { "index.html": "a9c23975c19a054a07cf2e6fa7289baa9ffa7307d63bdd339c7ec1f7301a6baa" },
   "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
 }
