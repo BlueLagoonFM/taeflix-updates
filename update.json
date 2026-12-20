@@ -1,7 +1,7 @@
 {
-  "version": "0.6.3",
+  "version": "0.6.4",
   "minShell": 6,
-  "notes": "TaeFlix accounts: sign in once and your profiles sync across devices.",
-  "files": { "index.html": "a9c23975c19a054a07cf2e6fa7289baa9ffa7307d63bdd339c7ec1f7301a6baa" },
+  "notes": "Forgot password and Forgot PIN.",
+  "files": { "index.html": "b65a601c7172eb104f65725a9fb0e5f00cbbacfdda7379f35b95c52bbd4f2106" },
   "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
 }
