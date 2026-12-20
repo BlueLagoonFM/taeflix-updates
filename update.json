@@ -1,7 +1,7 @@
 {
-  "version": "0.6.4",
+  "version": "0.6.5",
   "minShell": 6,
-  "notes": "Forgot password and Forgot PIN.",
-  "files": { "index.html": "b65a601c7172eb104f65725a9fb0e5f00cbbacfdda7379f35b95c52bbd4f2106" },
+  "notes": "Set PINs for any profile from the Admin page.",
+  "files": { "index.html": "e700d824551212323c5cf4f2916d2e1ac745f95e2752456afd25da80925bdb18" },
   "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
 }
