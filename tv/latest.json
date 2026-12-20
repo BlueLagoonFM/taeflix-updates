@@ -1,7 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0",
-  "apk": "tv/TaeFlix-tv-1.0.apk",
-  "sha256": "849c08e80a9e95bc9b9a304c58d48801bbc407cc1489232119c7051acd651d84",
-  "notes": "First Fire TV release: native player with Dolby/DTS sound, remote-friendly UI, self-updates."
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apk": "tv/TaeFlix-tv-1.1.apk",
+  "sha256": "80ee72b1cda1e70d026b90a0f26f487b54e3e7c1e7538d0fe829666d5a3afbed",
+  "notes": "Sign in by scanning a QR code with your phone."
 }
