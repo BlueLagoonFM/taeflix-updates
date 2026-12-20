@@ -1,7 +1,7 @@
 {
-  "version": "0.6.5",
+  "version": "0.6.6",
   "minShell": 6,
-  "notes": "Set PINs for any profile from the Admin page.",
-  "files": { "index.html": "e700d824551212323c5cf4f2916d2e1ac745f95e2752456afd25da80925bdb18" },
+  "notes": "Sign in a TV by scanning a QR code.",
+  "files": { "index.html": "c6832c55d33aa0413c7ef62e43c5934d19d543d4dc953770662f9ff13ff3a617" },
   "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
 }
