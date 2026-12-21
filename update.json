@@ -1,7 +1,7 @@
 {
-  "version": "0.6.8",
+  "version": "0.6.9",
   "minShell": 6,
-  "notes": "Kids profiles: a kids profile only shows movies and series made for children.",
-  "files": { "index.html": "7c235197e02ce914b7234c5752116e3342dda72a555e7f247ff29d61462fc3ec" },
+  "notes": "AI Discover: describe what you want and get a list, plus personal picks from your watch history.",
+  "files": { "index.html": "aaed56ffdadea3a0b12835a39429c238005ae26154dd791a1e1e62fd220bbf17" },
   "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
 }
