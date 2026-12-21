@@ -1,7 +1,7 @@
 {
-  "version": "0.6.6",
+  "version": "0.6.7",
   "minShell": 6,
-  "notes": "Sign in a TV by scanning a QR code.",
-  "files": { "index.html": "c6832c55d33aa0413c7ef62e43c5934d19d543d4dc953770662f9ff13ff3a617" },
+  "notes": "Filter streams by language (great for anime).",
+  "files": { "index.html": "ed790a50ae392419fc1dbc64d944905ef21ca8bbe08ce37890109d83cd204a8b" },
   "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
 }
