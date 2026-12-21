@@ -1,7 +1,7 @@
 {
-  "version": "0.7.1",
+  "version": "0.7.2",
   "minShell": 6,
-  "notes": "Friends can now get their own Sofa Club: make a register link in Settings › Account.",
-  "files": { "index.html": "e95b95940812255c2c44846e71ba5fa6e20e59d286a7d15068d3105f8e2c492b" },
+  "notes": "Mark as watched: tick off films, episodes or whole seasons you've seen so your picks get better without re-watching.",
+  "files": { "index.html": "b9d3f21b48c33b243b2c071a354d6fff979c7dec1564f5cd1def2b572132a07b" },
   "downloadUrl": "https://sofaclub.pages.dev/"
 }
