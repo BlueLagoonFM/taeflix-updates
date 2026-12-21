@@ -1,7 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0",
-  "apk": "android/SofaClub-android-1.0.apk",
-  "sha256": "0d7e9f5b96d3ab20b3c2bf494aace6da8355000ded50dedcdb06d0c12cb9fe9f",
-  "notes": "First version of the Android phone app."
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apk": "android/SofaClub-android-1.1.apk",
+  "sha256": "1bd9e4fbb449e29950f5edfca5a9ff493453de3ef63c07994273f8e09496e510",
+  "notes": "Cast to a Fire TV with Sofa Club open, or to a Chromecast."
 }
