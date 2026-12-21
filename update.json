@@ -1,7 +1,7 @@
 {
-  "version": "0.7.0",
+  "version": "0.7.1",
   "minShell": 6,
-  "notes": "Welcome to Sofa Club: new name, new look, cosy new themes and an opening animation.",
-  "files": { "index.html": "8aed141cd4f0b2237193bb4b2f25b80e2fdb10c1a919543beae664538b86c374" },
+  "notes": "Friends can now get their own Sofa Club: make a register link in Settings › Account.",
+  "files": { "index.html": "e95b95940812255c2c44846e71ba5fa6e20e59d286a7d15068d3105f8e2c492b" },
   "downloadUrl": "https://sofaclub.pages.dev/"
 }
