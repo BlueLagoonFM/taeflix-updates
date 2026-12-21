@@ -1,7 +1,7 @@
 {
-  "version": "0.7.2",
+  "version": "0.7.3",
   "minShell": 6,
-  "notes": "Mark as watched: tick off films, episodes or whole seasons you've seen so your picks get better without re-watching.",
-  "files": { "index.html": "b9d3f21b48c33b243b2c071a354d6fff979c7dec1564f5cd1def2b572132a07b" },
+  "notes": "AI picks now stay until you tap Refresh, and Ask AI remembers your recent questions.",
+  "files": { "index.html": "59153e9bf4982be1fcaa690f914509b5367346f8129524450620b0e57cbf14c9" },
   "downloadUrl": "https://sofaclub.pages.dev/"
 }
