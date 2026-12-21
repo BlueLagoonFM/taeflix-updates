@@ -1,7 +1,7 @@
 {
-  "version": "0.6.7",
+  "version": "0.6.8",
   "minShell": 6,
-  "notes": "Filter streams by language (great for anime).",
-  "files": { "index.html": "ed790a50ae392419fc1dbc64d944905ef21ca8bbe08ce37890109d83cd204a8b" },
+  "notes": "Kids profiles: a kids profile only shows movies and series made for children.",
+  "files": { "index.html": "7c235197e02ce914b7234c5752116e3342dda72a555e7f247ff29d61462fc3ec" },
   "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
 }
