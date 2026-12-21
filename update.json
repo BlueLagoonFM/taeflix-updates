@@ -1,7 +1,7 @@
 {
-  "version": "0.6.9",
+  "version": "0.7.0",
   "minShell": 6,
-  "notes": "AI Discover: describe what you want and get a list, plus personal picks from your watch history.",
-  "files": { "index.html": "aaed56ffdadea3a0b12835a39429c238005ae26154dd791a1e1e62fd220bbf17" },
-  "downloadUrl": "https://github.com/BlueLagoonFM/taeflix-updates#readme"
+  "notes": "Welcome to Sofa Club: new name, new look, cosy new themes and an opening animation.",
+  "files": { "index.html": "8aed141cd4f0b2237193bb4b2f25b80e2fdb10c1a919543beae664538b86c374" },
+  "downloadUrl": "https://sofaclub.pages.dev/"
 }
