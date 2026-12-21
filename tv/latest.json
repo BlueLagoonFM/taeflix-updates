@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
-  "apk": "tv/TaeFlix-tv-1.1.apk",
-  "sha256": "80ee72b1cda1e70d026b90a0f26f487b54e3e7c1e7538d0fe829666d5a3afbed",
-  "notes": "Sign in by scanning a QR code with your phone."
+  "versionCode": 3,
+  "versionName": "1.2",
+  "apk": "tv/SofaClub-tv-1.2.apk",
+  "sha256": "dbfa526f8a3555f73f765dcbb49ed6f7a1779fca1a11bb41276585ed54a2bebe",
+  "notes": "Sofa Club: new name, logo and look. Updates now come from Sofa Club's own address."
 }
