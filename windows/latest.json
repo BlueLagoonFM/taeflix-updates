@@ -1,0 +1,10 @@
+{
+  "version": "0.7.4",
+  "size": 135619401,
+  "sha256": "d7764ea191426195299d7c0d12a82156a9d4d27b5791a9b523d858d2a33c5534",
+  "parts": [
+    "windows/SofaClub-Setup-0.7.4.part0",
+    "windows/SofaClub-Setup-0.7.4.part1",
+    "windows/SofaClub-Setup-0.7.4.part2"
+  ]
+}

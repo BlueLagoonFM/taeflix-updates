@@ -11,3 +11,7 @@ Easiest install: in the Downloader app, type `sofaclub.pages.dev/tv.apk`.
 ## Android phone app
 On the phone, open `sofaclub.pages.dev/android.apk` and allow the browser to install apps when asked.
 `android/SofaClub-android.apk` is the latest version (`android/latest.json` says which one it is). After the first install it updates itself. This is separate from the Fire TV app.
+
+## Windows app
+On the PC, open `sofaclub.pages.dev/windows` and run the installer. `windows/` holds that installer in parts, because GitHub refuses files over 100 MB; the address joins them.
+Windows may say "Windows protected your PC" the first time: choose More info, then Run anyway. After that the app updates its screens itself from `update.json`.
