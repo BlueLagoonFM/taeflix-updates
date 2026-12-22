@@ -1,7 +1,7 @@
 {
-  "version": "0.7.6",
+  "version": "0.7.7",
   "minShell": 6,
-  "notes": "Pictures appear sooner and films show their streams faster",
-  "files": { "index.html": "e317dca2d8f2f3c3c9a79e27a07b6c19521c7feb32bb424cab8ece73ff365642", "player-server.js": "1271b98d89ec85fb80ce6c1670d7787f708cadef4e2705b2d25e85ebe84383af" },
+  "notes": "Streams with the most seeds now come first, and you can switch to best quality first",
+  "files": { "index.html": "31d3ea7199bc543968bb14654e029e3b686a3657119c7bc0aa5ac192faaf7f20", "player-server.js": "1271b98d89ec85fb80ce6c1670d7787f708cadef4e2705b2d25e85ebe84383af" },
   "downloadUrl": "https://sofaclub.pages.dev/"
 }
