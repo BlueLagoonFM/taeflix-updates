@@ -7,3 +7,7 @@ The app's source code lives in a private repo. Nothing secret is stored here.
 ## Fire TV app
 Easiest install: in the Downloader app, type `sofaclub.pages.dev/tv.apk`.
 `tv/SofaClub-tv.apk` is the latest Fire TV / Android TV app (`tv/latest.json` says which version it is). After the first install it updates itself.
+
+## Android phone app
+On the phone, open `sofaclub.pages.dev/android.apk` and allow the browser to install apps when asked.
+`android/SofaClub-android.apk` is the latest version (`android/latest.json` says which one it is). After the first install it updates itself. This is separate from the Fire TV app.
