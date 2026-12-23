@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
+  "versionCode": 4,
   "versionName": "1.2",
   "apk": "android/SofaClub-android-1.2.apk",
-  "sha256": "a25aa58f0cea5dd0be5093d4d42502d833f57d7c9e17bb0a7edf3b008f500ea6",
+  "sha256": "e550013259be2a1c78e553da55b3331ea8040c30e0dc33c5a8e6771f8377745b",
   "notes": "Player fixes: more MKVs play, it reconnects by itself, skipping back is instant, your audio and subtitle choices are remembered, plus a touch lock and sleep timer."
 }
