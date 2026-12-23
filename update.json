@@ -1,7 +1,7 @@
 {
-  "version": "0.7.7",
+  "version": "0.7.8",
   "minShell": 6,
-  "notes": "Streams with the most seeds now come first, and you can switch to best quality first",
-  "files": { "index.html": "31d3ea7199bc543968bb14654e029e3b686a3657119c7bc0aa5ac192faaf7f20", "player-server.js": "1271b98d89ec85fb80ce6c1670d7787f708cadef4e2705b2d25e85ebe84383af" },
+  "notes": "Skipping is quicker, films reconnect after a dropped connection, a next episode button, and subtitles that change as you adjust them",
+  "files": { "index.html": "fa768bc5597377a8dd3413bcb28d70975827fa77be52c51a232774addb29d10e", "player-server.js": "71e617cae799accb893e5ee97f8d63cef3d392b68206a916676d4de43f3cc9f7" },
   "downloadUrl": "https://sofaclub.pages.dev/"
 }
