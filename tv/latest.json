@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "apk": "tv/SofaClub-tv-1.4.apk",
-  "sha256": "573622e6fab6d57cf43346ca72338cb3574a5e23aa68e3efc0ffbc0e4d874362",
-  "notes": "Fixes MKV films that showed a black screen, and says why when a stream can't play."
+  "versionCode": 6,
+  "versionName": "1.5",
+  "apk": "tv/SofaClub-tv-1.5.apk",
+  "sha256": "359f4961d79093045193364fe505b557db0256610baf4448aa1d805c0fb5135a",
+  "notes": "A steadier player: rides out Wi-Fi drops, Next episode button, Alexa, sleep timer, live subtitle settings and quicker skipping."
 }
