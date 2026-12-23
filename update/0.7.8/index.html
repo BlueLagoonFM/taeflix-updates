@@ -2241,8 +2241,8 @@ async function openPlayer({url, title, meta, videoId, type, info, stream, carry}
   }
   function paintSubs(){
     const now = t() - sub.offset;
-    const c = sub.cues.find(c => now >= c.s && now <= c.e);   // cues are few thousand at most
-    const txt = c ? c.text : sub.sample && !box.classList.contains("idle") ? "This is how your subtitles look" : "";
+    const on = sub.cues.filter(c => now >= c.s && now <= c.e).map(c => c.text);   // cues are few thousand at most. Two at once: a sign and someone talking
+    const txt = on.length ? [...new Set(on)].join("\n") : sub.sample && !box.classList.contains("idle") ? "This is how your subtitles look" : "";
     if (subLayer.dataset.t !== txt){ subLayer.dataset.t = txt; subLayer.replaceChildren(...txt.split("\n").map(l => el("span",{text:l}))); }
   }
   let subTick = 0;   // ten times a second is plenty for subtitles, and lets the computer rest between frames

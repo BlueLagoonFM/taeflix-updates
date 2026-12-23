@@ -2,6 +2,6 @@
   "version": "0.7.8",
   "minShell": 6,
   "notes": "Skipping is quicker, films reconnect after a dropped connection, a next episode button, and subtitles that change as you adjust them",
-  "files": { "index.html": "ccdb165e9b0fc202ee4cf9c8e5f2eab244b9d0242e6a5007491672ad33654430", "player-server.js": "71e617cae799accb893e5ee97f8d63cef3d392b68206a916676d4de43f3cc9f7" },
+  "files": { "index.html": "fa768bc5597377a8dd3413bcb28d70975827fa77be52c51a232774addb29d10e", "player-server.js": "71e617cae799accb893e5ee97f8d63cef3d392b68206a916676d4de43f3cc9f7" },
   "downloadUrl": "https://sofaclub.pages.dev/"
 }
