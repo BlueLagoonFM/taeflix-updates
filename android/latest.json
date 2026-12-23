@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
-  "apk": "android/SofaClub-android-1.1.apk",
-  "sha256": "1bd9e4fbb449e29950f5edfca5a9ff493453de3ef63c07994273f8e09496e510",
-  "notes": "Cast to a Fire TV with Sofa Club open, or to a Chromecast."
+  "versionCode": 3,
+  "versionName": "1.2",
+  "apk": "android/SofaClub-android-1.2.apk",
+  "sha256": "a25aa58f0cea5dd0be5093d4d42502d833f57d7c9e17bb0a7edf3b008f500ea6",
+  "notes": "Player fixes: more MKVs play, it reconnects by itself, skipping back is instant, your audio and subtitle choices are remembered, plus a touch lock and sleep timer."
 }
