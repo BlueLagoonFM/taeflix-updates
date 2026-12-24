@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "apk": "tv/SofaClub-tv-1.5.apk",
-  "sha256": "359f4961d79093045193364fe505b557db0256610baf4448aa1d805c0fb5135a",
-  "notes": "A steadier player: rides out Wi-Fi drops, Next episode button, Alexa, sleep timer, live subtitle settings and quicker skipping."
+  "versionCode": 7,
+  "versionName": "1.6",
+  "apk": "tv/SofaClub-tv-1.6.apk",
+  "sha256": "c0d81aeecbf371257d55acac03eedcce2f900687aaa63d2adc4edb21302b31bc",
+  "notes": "Pause to see who's in it and what you've seen them in."
 }
