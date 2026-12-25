@@ -5,7 +5,7 @@
 const http = require("http");
 const cp = require("child_process");
 const spawn = (cmd, args, o) => cp.spawn(cmd, args, { windowsHide: true, ...o });   // no console windows flashing up on Windows
-const { Readable, pipeline } = require("stream");
+const { Readable } = require("stream");
 
 const DIRECT_AUDIO = new Set(["aac", "mp3"]);                       // fine to play as-is in MP4
 const COPY_AUDIO = new Set(["aac", "mp3", "opus", "flac"]);          // can be copied into fMP4
@@ -422,16 +422,13 @@ function create(ffmpegPath, log = () => {}, opts = {}){
       const s = m[1] ? +m[1] : 0, e = m[2] ? Math.min(+m[2], size-1) : size-1;
       res.writeHead(206, { "content-range": `bytes ${s}-${e}/${size}`, "content-length": e-s+1, "accept-ranges": "bytes", "content-type": "video/x-matroska" });
       if (req.method === "HEAD") return res.end();
-      pipeline(fs.createReadStream(full, { start: s, end: e }), res, () => {});   // not .pipe(): that keeps the file open when the player leaves early, and Windows then won't delete it
+      fs.createReadStream(full, { start: s, end: e }).pipe(res);
     } else {
       res.writeHead(200, { "content-length": size, "accept-ranges": "bytes", "content-type": "video/x-matroska" });
       if (req.method === "HEAD") return res.end();
-      pipeline(fs.createReadStream(full), res, () => {});
+      fs.createReadStream(full).pipe(res);
     }
   }
-
-  // Loaded from here because main.js can't be updated from inside the app. Tests run this file without Electron, so without downloads.
-  const downloads = process.versions.electron && opts.localRoot ? require("./downloads.js").create() : null;
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
@@ -441,7 +438,6 @@ function create(ffmpegPath, log = () => {}, opts = {}){
       return Promise.resolve().then(() => require("./cast.js").control(url.searchParams.get("do"), url.searchParams.get("v"))).catch(e => ({ ok: false, error: String(e.message || e) }))
         .then(r => { res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" }); res.end(JSON.stringify(r)); });
     }
-    if (url.pathname === "/dl" && downloads) return downloads.serve(res, url.searchParams.get("id"), url.searchParams.get("f"));      // a download's pictures and subtitles
     if (url.pathname.startsWith("/ass/")) return serveAss(res, url.pathname.slice(5));
     const u = url.searchParams.get("u");
     if (url.pathname !== "/start" && (!u || !isHttp(u))){ res.writeHead(400); return res.end(); }

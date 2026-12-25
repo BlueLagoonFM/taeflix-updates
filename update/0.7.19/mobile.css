@@ -7,6 +7,9 @@ html.tfweb nav{-webkit-app-region:none}
 /* sheet: "Watch with…" */
 .tfmodal{align-items:flex-end}
 .tfsheet{width:min(520px,100vw);max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 16px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:6px;animation:tfup .22s ease-out}
+/* Once the page scrolls, it goes behind a strip in the page's colour rather than under the phone's clock and battery */
+html.tfweb::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);z-index:39;pointer-events:none;background:var(--bg);opacity:0;transition:opacity .15s}
+html.tfweb[data-scrolled]::before{opacity:1}
 @media (min-width:761px){.tfmodal{align-items:center}.tfsheet{border-radius:22px;padding-bottom:16px}}
 @keyframes tfup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .tfsheet .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 8px}
