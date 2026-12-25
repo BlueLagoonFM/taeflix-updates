@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.5",
-  "apk": "android/SofaClub-android-1.5.apk",
-  "sha256": "0d4e524745462c91d636db21875ae7e4c0ae456f8b9f9625078ab2db7111a07a",
-  "notes": "Pick any episode from inside the player"
+  "versionCode": 8,
+  "versionName": "1.6",
+  "apk": "android/SofaClub-android-1.6.apk",
+  "sha256": "69a4934b2cb168ff20802742c1b6b857323c0f3f3380b1011492fe7da29a1fbd",
+  "notes": "New logo"
 }

@@ -1,10 +1,10 @@
 {
-  "version": "0.7.4",
-  "size": 135619401,
-  "sha256": "d7764ea191426195299d7c0d12a82156a9d4d27b5791a9b523d858d2a33c5534",
+  "version": "0.7.17",
+  "size": 136110230,
+  "sha256": "7db3d1792366931a46977198ebe6fe3dbd7e5085ae36bc5c0f005d95dd74dede",
   "parts": [
-    "windows/SofaClub-Setup-0.7.4.part0",
-    "windows/SofaClub-Setup-0.7.4.part1",
-    "windows/SofaClub-Setup-0.7.4.part2"
+    "windows/SofaClub-Setup-0.7.17.part0",
+    "windows/SofaClub-Setup-0.7.17.part1",
+    "windows/SofaClub-Setup-0.7.17.part2"
   ]
 }
