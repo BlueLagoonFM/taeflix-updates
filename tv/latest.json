@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
-  "apk": "tv/SofaClub-tv-1.7.apk",
-  "sha256": "e6b1f9479b92fb9b902f0627c33b370e18bf1a8172d9c29cc75d3229cbf38fda",
-  "notes": "Pick any episode from inside the player"
+  "versionCode": 9,
+  "versionName": "1.8",
+  "apk": "tv/SofaClub-tv-1.8.apk",
+  "sha256": "97f7b44fb3e01651eccc904c53fc3a98f0f2efac5cb48025f3dd510a02ca249c",
+  "notes": "New logo and a smoother remote"
 }

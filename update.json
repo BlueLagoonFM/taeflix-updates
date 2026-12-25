@@ -1,7 +1,7 @@
 {
-  "version": "0.7.16",
+  "version": "0.7.17",
   "minShell": 6,
-  "notes": "Smoother scrolling and design improvements",
-  "files": { "index.html": "68188b90850515490c5882ea2b9fc533ceeb863f52a33a9fdd88b43b49b5639b", "player-server.js": "cecb0fa4f48bb88cfd3b76e8f8ab5477e523ce5904ae68d00436383facb907ab", "cast.js": "902b7a45e706d800e5388fd4117601be78d658e1300d028a7ee06c928d97a8fa", "ass-font.woff2": "886929903707c5bb28b07cd2eed69921b3d5ef5c49c73a0dd1e187ebf6546a4c", "ass-libass.js": "2f509ee27ce74ffcafe3953f2ad08dbf65097cea3319b694050ec0f2d1b984f6", "ass-libass.wasm": "bfffdc6453c95f4f1b388a2b0f1975e007bbdd74c94f9da4326990275afd1f58", "ass-page.js": "e1352654dde2c7f34b6bab58a4b711dd2481b525a0cec17cb5f4fff10f1cab99", "ass-worker.js": "32cf7abe79a441cffaaec15dc39cae489cecae722d7fb8595f79bbaf5b9a7ff3", "mobile.css": "e126139f3edd2704b70d2b44b985807c838b605ab699f5978418aff8deb059cb" },
+  "notes": "New logo, smoother screens, and a round of fixes from a big bug hunt",
+  "files": { "index.html": "f7427d50a560dd7909a1ab3513a5dac0332813e73fcd0bf67a56f017b26c88be", "player-server.js": "cecb0fa4f48bb88cfd3b76e8f8ab5477e523ce5904ae68d00436383facb907ab", "cast.js": "902b7a45e706d800e5388fd4117601be78d658e1300d028a7ee06c928d97a8fa", "ass-font.woff2": "886929903707c5bb28b07cd2eed69921b3d5ef5c49c73a0dd1e187ebf6546a4c", "ass-libass.js": "2f509ee27ce74ffcafe3953f2ad08dbf65097cea3319b694050ec0f2d1b984f6", "ass-libass.wasm": "bfffdc6453c95f4f1b388a2b0f1975e007bbdd74c94f9da4326990275afd1f58", "ass-page.js": "e1352654dde2c7f34b6bab58a4b711dd2481b525a0cec17cb5f4fff10f1cab99", "ass-worker.js": "32cf7abe79a441cffaaec15dc39cae489cecae722d7fb8595f79bbaf5b9a7ff3", "mobile.css": "39ca4abe0d59bf521ef5270423f6b94b065c1e64f2f34ced49b4c617ae226298" },
   "downloadUrl": "https://sofaclub.pages.dev/"
 }
