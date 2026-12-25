@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.4",
-  "apk": "android/SofaClub-android-1.4.apk",
-  "sha256": "9eee5db17ac2458116fd674e1b074c0a68b7c173f45a6952a211c12eff7da130",
-  "notes": "Downloads like Netflix: save a film, episode or whole season with one press, and watch it in the app without internet. They're in My List."
+  "versionCode": 7,
+  "versionName": "1.5",
+  "apk": "android/SofaClub-android-1.5.apk",
+  "sha256": "0d4e524745462c91d636db21875ae7e4c0ae456f8b9f9625078ab2db7111a07a",
+  "notes": "Pick any episode from inside the player"
 }
