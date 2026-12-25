@@ -1,7 +1,7 @@
 {
-  "version": "0.7.22",
+  "version": "0.7.23",
   "minShell": 6,
-  "notes": "A new look: Red Eye 3 is the standard theme. Yours stays if you picked one, and the rest are in Settings, Theme",
-  "files": { "index.html": "31f2704fc278c58eab684be72cb7ff118dfd35aeb08734c46cf13c19c8c4672d", "player-server.js": "b0af6c3a347bcfea04bcfd1cc201d57f72d338f4b8fe222a2b2c7546075a0b8a", "downloads.js": "9b66c25b47ec6374974d9f16e0e62d44e1577493da12ea504a751ee6bf542a71", "cast.js": "902b7a45e706d800e5388fd4117601be78d658e1300d028a7ee06c928d97a8fa", "ass-font.woff2": "886929903707c5bb28b07cd2eed69921b3d5ef5c49c73a0dd1e187ebf6546a4c", "ass-libass.js": "2f509ee27ce74ffcafe3953f2ad08dbf65097cea3319b694050ec0f2d1b984f6", "ass-libass.wasm": "bfffdc6453c95f4f1b388a2b0f1975e007bbdd74c94f9da4326990275afd1f58", "ass-page.js": "e1352654dde2c7f34b6bab58a4b711dd2481b525a0cec17cb5f4fff10f1cab99", "ass-worker.js": "32cf7abe79a441cffaaec15dc39cae489cecae722d7fb8595f79bbaf5b9a7ff3", "mobile.css": "63bb6525f9d879958a87b87779449fb9cfd657d40048b87ba952afe10fe03471" },
+  "notes": "Remove recommendations you don't want with the × on their poster, or turn them all off in Settings, Home screen",
+  "files": { "index.html": "38c56bfebba57ed23e121f096c12f900f0f8fe8550c5b6808203f3fce97ef9d5", "player-server.js": "b0af6c3a347bcfea04bcfd1cc201d57f72d338f4b8fe222a2b2c7546075a0b8a", "downloads.js": "9b66c25b47ec6374974d9f16e0e62d44e1577493da12ea504a751ee6bf542a71", "cast.js": "902b7a45e706d800e5388fd4117601be78d658e1300d028a7ee06c928d97a8fa", "ass-font.woff2": "886929903707c5bb28b07cd2eed69921b3d5ef5c49c73a0dd1e187ebf6546a4c", "ass-libass.js": "2f509ee27ce74ffcafe3953f2ad08dbf65097cea3319b694050ec0f2d1b984f6", "ass-libass.wasm": "bfffdc6453c95f4f1b388a2b0f1975e007bbdd74c94f9da4326990275afd1f58", "ass-page.js": "e1352654dde2c7f34b6bab58a4b711dd2481b525a0cec17cb5f4fff10f1cab99", "ass-worker.js": "32cf7abe79a441cffaaec15dc39cae489cecae722d7fb8595f79bbaf5b9a7ff3", "mobile.css": "63bb6525f9d879958a87b87779449fb9cfd657d40048b87ba952afe10fe03471" },
   "downloadUrl": "https://sofaclub.pages.dev/"
 }
