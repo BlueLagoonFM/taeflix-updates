@@ -1,0 +1,197 @@
+/* Sofa Club web: phone + tablet layer on top of the shared UI styles */
+:root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--tabbar:62px}
+html.tfweb{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html.tfweb body{overscroll-behavior-y:none}
+html.tfweb nav{-webkit-app-region:none}
+
+/* sheet: "Watch with…" */
+.tfmodal{align-items:flex-end}
+.tfsheet{width:min(520px,100vw);max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 16px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:6px;animation:tfup .22s ease-out}
+@media (min-width:761px){.tfmodal{align-items:center}.tfsheet{border-radius:22px;padding-bottom:16px}}
+@keyframes tfup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.tfsheet .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 8px}
+.tfopt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--text)}
+.tfopt small{grid-column:1/-1;color:var(--muted);font-size:12.5px}
+.tfopt.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.tfopt .chip{background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700}
+.tfopt:active{transform:scale(.99)}
+.tfwhy{font-size:13px;padding:9px 12px;border-radius:12px;background:var(--chip);color:var(--text2)}
+.tfwhy.bad{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--text)}
+.tfsave .btn{display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box;padding:13px}
+.tfsave:empty{display:none}
+.tfsheet-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.tfsheet-foot label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-right:auto}
+.tfsheet-foot input{padding:0;width:18px;height:18px}
+.tfflash{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;background:rgba(0,0,0,.6);padding:10px 18px;border-radius:999px;font-weight:700;font-size:18px;pointer-events:none;animation:tffade .6s ease-out forwards}
+@keyframes tffade{to{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
+.tfstore a{margin-left:4px}
+.tfinvite{margin-top:8px}
+
+/* touch: no hover lifts, bigger hit areas */
+html.touch .card:hover .poster{transform:none;border-color:transparent}
+html.touch .card:active .poster{transform:scale(.97)}
+html.touch [data-theme=podmac] .card:hover .poster{transform:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+html.touch .stream:hover{border-color:var(--line)}
+html.touch .stream:active{border-color:var(--accent)}
+html.touch input,html.touch select{font-size:16px}  /* stops iPhone zooming into fields */
+
+/* an episode's own screen (phones): Back stays in reach while the streams scroll */
+.eps.full{max-height:none}
+.epbar{position:sticky;top:calc(8px + var(--safe-t));z-index:20;margin-bottom:12px;pointer-events:none}
+.epbar .btn,html[data-theme] .epbar .btn{pointer-events:auto;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:color-mix(in srgb,var(--text) 14%,rgb(var(--bg-rgb)));box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.epscreen{animation:epin .22s ease-out}
+@keyframes epin{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.epscreen{animation:none}}
+.ephead{display:flex;gap:14px;align-items:center;margin:0 2px 12px}
+.ephead>div:last-child{flex:1;min-width:0}
+.epshot{flex:0 0 min(38%,220px);border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--panel2)}
+.epshot img{display:block;width:100%;height:100%;object-fit:cover}
+.epshot.spoil img{filter:blur(18px) brightness(.7)}
+.ephead .muted{font-size:13px}
+html.tfweb .ephead h1,html.tfweb[data-theme] .ephead h1{font-size:24px;line-height:1.1;margin:4px 0 0;overflow-wrap:anywhere}
+.epscreen>.desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 2px 12px}
+.epscreen>.desc:empty{display:none}
+.epscreen>.btn{margin:0 0 14px}
+
+/* ============ phones ============ */
+@media (max-width:760px){
+  html.tfweb .app{flex-direction:column}
+  /* bottom tab bar (all themes) */
+  html.tfweb nav,html.tfweb[data-theme] nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;width:auto;height:calc(var(--tabbar) + var(--safe-b));
+    flex-direction:row;justify-content:space-around;align-items:flex-start;gap:0;padding:6px calc(4px + var(--safe-r)) var(--safe-b) calc(4px + var(--safe-l));
+    border:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px)}
+  html.tfweb nav .logo,html.tfweb nav > div[style]{display:none}
+  html.tfweb nav button[data-nav=friends]{display:none!important}  /* in the Board's top bar instead */
+  .friendsbtn{display:block;overflow:visible}
+  .top .surprisebtn{display:none}      /* on Discover instead, so search has room */
+  .titlerow .surprisebtn{display:block}
+  .friendsbtn[data-count]::after{top:-5px;right:-4px}
+  html.tfweb nav button,html.tfweb[data-theme] nav button{flex:1 1 0;min-width:0;width:auto;flex-direction:column;padding:6px 0 4px;gap:3px;font-size:10.5px;font-weight:500;border-radius:12px;background:none;box-shadow:none;color:var(--muted)}
+  html.tfweb nav button svg,html.tfweb[data-theme] nav button svg{width:22px;height:22px}
+  html.tfweb nav button.active,html.tfweb[data-theme] nav button.active{background:none;color:var(--accent2)}
+  html.tfweb nav button.active svg{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 60%,transparent))}
+  html.tfweb #profChip,html.tfweb[data-theme] #profChip{position:static;flex-direction:column;padding:4px 0 2px;gap:2px}
+  html.tfweb #profChip .avatar{width:24px!important;height:24px!important;font-size:11px!important}
+  html.tfweb #profChip span:last-child{max-width:56px}
+
+  html.tfweb main,html.tfweb[data-theme] main{padding:calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(var(--tabbar) + var(--safe-b) + 24px) calc(14px + var(--safe-l));max-width:none}
+  h1{font-size:24px}
+  [data-theme=podmac] h1{font-size:28px}
+  h2{font-size:17px;margin:22px 0 8px}
+  .top{margin-bottom:14px}
+  .top input{max-width:none;border-radius:999px;padding:11px 16px;min-width:0}
+  .top .btn{white-space:nowrap;padding:10px 12px;font-size:0;border-radius:999px}
+  .top .btn::first-letter{font-size:18px}
+  .top .backbtn{font-size:24px;padding:0 12px 3px}
+
+  /* rows and grids */
+  .row{gap:10px;margin:0 calc(-14px - var(--safe-r)) 0 calc(-14px - var(--safe-l));padding:0 14px 8px;scroll-padding:0 14px;scrollbar-width:none}
+  .row::-webkit-scrollbar{display:none}
+  .card{flex:0 0 112px;width:112px}
+  .card .t{font-size:12.5px}
+  .card .s{font-size:11.5px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 10px}
+  .poster{border-width:0}
+
+  /* featured carousel on the Board */
+  .feat{min-height:min(420px,62vh);margin:0 0 10px;border-radius:calc(var(--r) + 6px);background-position:center top}
+  .feat::after{background:linear-gradient(0deg,rgba(var(--bg-rgb),1) 0%,rgba(var(--bg-rgb),.75) 38%,rgba(var(--bg-rgb),.1) 75%)}
+  .feat-in{padding:min(200px,26vh) 18px 18px;max-width:none}
+  .feat-in h1{font-size:28px}
+  .feat-in .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+  .dots{margin-top:14px}
+
+  /* detail page */
+  .hero{min-height:0;margin:0 0 14px;border-radius:calc(var(--r) + 6px)}
+  .hero::after{background:linear-gradient(0deg,rgba(var(--bg-rgb),1) 0%,rgba(var(--bg-rgb),.82) 55%,rgba(var(--bg-rgb),.45) 100%)}
+  .hero .in{flex-direction:column;gap:14px;padding:18px}
+  .hero .in .poster{display:none}      /* the picture is already behind the title: get to the streams sooner */
+  .hero .in{padding-top:min(110px,14vh)}
+  .hero .desc{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .tactions{gap:8px}
+  .tactions .btn{min-height:44px;padding-left:12px;padding-right:12px}
+  .qrow{display:grid;grid-template-columns:1fr 1fr}
+  .qrow select{width:100%;min-width:0}
+  .aiegs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .aiegs .chip{flex:none}
+  .hero h1{font-size:25px}
+  .desc{font-size:14px}
+  .cols{gap:12px}
+  .eps{max-height:46vh}
+  .ep img{width:84px}
+  .streams{gap:8px}
+  .stream{flex-direction:column;gap:6px;padding:11px 12px}
+  .stream .src{flex:none;font-size:12.5px;white-space:normal}
+  .stream .info{font-size:12.5px}
+  html.ios .stream{position:relative}
+  html.ios .stream .src,html.ios .stream .chips{padding-right:48px}
+  html.ios .stream .dlbtn{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;padding:0}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .tabs button{flex:0 0 auto}
+  .tabs label{flex:0 0 auto;margin-left:6px!important}
+  .qsel{flex:1}
+
+  /* panels, forms, settings */
+  .panel{padding:14px;border-radius:calc(var(--r) + 4px)}
+  .formrow input{min-width:0}
+  .themes{grid-template-columns:repeat(2,1fr);gap:10px}
+  .tcard .tprev{height:64px}
+  .ccgrid{grid-template-columns:1fr}
+  .addon{flex-wrap:wrap;gap:10px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat .big{font-size:32px}
+  .whos{padding-top:6vh}
+  .whos h1{font-size:28px;margin-bottom:24px}
+  .pgrid{gap:18px}
+  .pcard .avatar{width:84px!important;height:84px!important}
+  .modal .panel{max-width:94vw}
+  .toast,.updbar{bottom:calc(var(--tabbar) + var(--safe-b) + 12px);max-width:92vw;text-align:center}
+  .anime-hero{padding:16px}
+
+  /* Lumen (default theme): dock becomes the bottom bar, phone-sized type, cheaper ambient blur */
+  html.tfweb[data-theme] nav{margin:0;border-radius:0;top:auto}
+  html.tfweb[data-theme=lumen] nav{background:rgba(18,21,29,.72);border-top:1px solid rgba(255,255,255,.07)}
+  html.tfweb[data-theme=lumen] nav button.active{color:#fff}
+  html.tfweb[data-theme=lumen] nav button.active svg{color:var(--accent2)}
+  html.tfweb[data-theme=lumen] h1{font-size:28px}
+  html.tfweb[data-theme=lumen] h2{font-size:19px;margin-top:24px}
+  html.tfweb[data-theme=lumen] .feat{min-height:min(440px,64vh);border-radius:24px}
+  html.tfweb[data-theme=lumen] .feat::after{background:linear-gradient(0deg,rgba(16,19,26,1) 0%,rgba(16,19,26,.72) 40%,rgba(16,19,26,.05) 78%)}
+  html.tfweb[data-theme=lumen] .feat-in{padding:min(200px,26vh) 18px 18px}
+  html.tfweb[data-theme=lumen] .feat-in h1{font-size:40px;line-height:.95;margin:4px 0 10px}
+  html.tfweb[data-theme=lumen] .hero h1{font-size:32px}
+  html.tfweb[data-theme=lumen] .hero::after{background:linear-gradient(0deg,rgba(16,19,26,1) 0%,rgba(16,19,26,.82) 55%,rgba(16,19,26,.45) 100%)}
+  html.tfweb[data-theme=lumen] .hero{border-radius:22px}
+  html.tfweb #ambient{inset:-6%;filter:blur(40px) saturate(1.2) brightness(.5)}
+  html.tfweb[data-theme=lumen] .panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* ============ player on phones / touch ============ */
+html.tfweb .player{padding:0}
+html.tfweb .player .ptop{padding:calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) 36px calc(12px + var(--safe-l));flex-wrap:wrap;row-gap:6px}
+html.tfweb .player .pbottom{padding:36px calc(14px + var(--safe-r)) calc(10px + var(--safe-b)) calc(14px + var(--safe-l))}
+html.touch .player .pvol{display:none}
+html.ios .player .pbtn[title^="Mute"]{display:none}
+html.touch .pseek{height:6px}
+html.touch .pseek::-webkit-slider-thumb{width:20px;height:20px}
+@media (max-width:760px){
+  .player .ptop .ttl{order:2;flex:1 1 100%;font-size:14px}
+  .player .ptop .btn.sm{padding:7px 11px}
+  .pctl{gap:0;margin-top:4px}
+  .pbtn{width:40px;height:40px;padding:8px}
+  .psel{max-width:120px}
+  .pmenu{right:8px;left:8px;width:auto;bottom:calc(70px + var(--safe-b));max-height:55vh}
+  .player:not(.idle) .psubs{bottom:120px}
+  .psubs span{font-size:.55em}
+  .pskip,.pnext{right:12px;bottom:calc(110px + var(--safe-b))}
+  .pnext{left:12px;max-width:none}
+  .pnext img{width:96px}
+  .player .err{top:calc(90px + var(--safe-t));left:12px;right:12px;transform:none;max-width:none}
+}
+/* landscape phone: keep controls slim */
+@media (max-height:500px) and (orientation:landscape){
+  html.tfweb .player .ptop{padding-bottom:24px}
+  html.tfweb .player .pbottom{padding-top:24px}
+  .player .ptop .ttl{order:0;flex:1}
+  .player:not(.idle) .psubs{bottom:96px}
+}

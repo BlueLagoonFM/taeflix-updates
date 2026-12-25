@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6",
-  "apk": "tv/SofaClub-tv-1.6.apk",
-  "sha256": "c0d81aeecbf371257d55acac03eedcce2f900687aaa63d2adc4edb21302b31bc",
-  "notes": "Pause to see who's in it and what you've seen them in."
+  "versionCode": 8,
+  "versionName": "1.7",
+  "apk": "tv/SofaClub-tv-1.7.apk",
+  "sha256": "e6b1f9479b92fb9b902f0627c33b370e18bf1a8172d9c29cc75d3229cbf38fda",
+  "notes": "Pick any episode from inside the player"
 }
